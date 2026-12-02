@@ -1,0 +1,851 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T04:35:27+00:00",
+  "title": "Design System: MedTech Pulse",
+  "extensions": {
+    "colorMeta": {
+      "ink-950": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#0b1330",
+        "tonalRamp": [
+          "#070a17",
+          "#1f2639",
+          "#3b445f",
+          "#596587",
+          "#7c88aa",
+          "#a2adcb",
+          "#c7d1e9",
+          "#e6eeff"
+        ]
+      },
+      "ink-900": {
+        "role": "neutral",
+        "displayName": "Night Ink Band",
+        "canonical": "#111c40",
+        "tonalRamp": [
+          "#060a1a",
+          "#1d253d",
+          "#384463",
+          "#56658d",
+          "#7988b0",
+          "#a0add0",
+          "#c5d1ee",
+          "#e4eeff"
+        ]
+      },
+      "ink-800": {
+        "role": "neutral",
+        "displayName": "Night Ink Marker",
+        "canonical": "#1a2856",
+        "tonalRamp": [
+          "#050a1d",
+          "#1b2541",
+          "#35436a",
+          "#526495",
+          "#7588b8",
+          "#9dadd7",
+          "#c2d1f4",
+          "#e2eeff"
+        ]
+      },
+      "ink-700": {
+        "role": "neutral",
+        "displayName": "Night Ink Track",
+        "canonical": "#2a3a6e",
+        "tonalRamp": [
+          "#05091e",
+          "#1a2443",
+          "#35436c",
+          "#516398",
+          "#7487bc",
+          "#9cadda",
+          "#c2d0f7",
+          "#e2eeff"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Ink Text",
+        "canonical": "#e3e8f8",
+        "tonalRamp": [
+          "#090b10",
+          "#24262e",
+          "#41454f",
+          "#626673",
+          "#858996",
+          "#aaaeb9",
+          "#ced1da",
+          "#eceef6"
+        ]
+      },
+      "ink-text-2": {
+        "role": "neutral",
+        "displayName": "Ink Text Secondary",
+        "canonical": "#a3afd4",
+        "tonalRamp": [
+          "#070a17",
+          "#202538",
+          "#3c445d",
+          "#5b6585",
+          "#7e88a8",
+          "#a4adc9",
+          "#c9d0e8",
+          "#e8eeff"
+        ]
+      },
+      "pen-on-ink": {
+        "role": "primary",
+        "displayName": "Pen on Ink",
+        "canonical": "#9fb0ff",
+        "tonalRamp": [
+          "#060722",
+          "#1c224a",
+          "#364075",
+          "#5360a4",
+          "#7684c7",
+          "#9daae5",
+          "#c2ceff",
+          "#e2edff"
+        ]
+      },
+      "ok-on-ink": {
+        "role": "tertiary",
+        "displayName": "Monitor Green",
+        "canonical": "#5fd28f",
+        "tonalRamp": [
+          "#001301",
+          "#003210",
+          "#005628",
+          "#007c42",
+          "#38a066",
+          "#73c291",
+          "#a3e2b9",
+          "#cafddb"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Form Paper",
+        "canonical": "#ecf0ea",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#252724",
+          "#434642",
+          "#646762",
+          "#878a85",
+          "#acafab",
+          "#cfd2ce",
+          "#edefec"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Sheet Paper",
+        "canonical": "#f7f9f5",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262725",
+          "#444543",
+          "#656763",
+          "#888a86",
+          "#adaeac",
+          "#d0d1cf",
+          "#eeefed"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Shaded Field",
+        "canonical": "#e1e7df",
+        "tonalRamp": [
+          "#0a0c09",
+          "#252724",
+          "#424641",
+          "#636861",
+          "#868b84",
+          "#abafaa",
+          "#cfd2cd",
+          "#ecefeb"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Form Rule",
+        "canonical": "#c6cfc6",
+        "tonalRamp": [
+          "#090c09",
+          "#232823",
+          "#414741",
+          "#616861",
+          "#848c84",
+          "#a9b0a9",
+          "#cdd3cd",
+          "#ebf0eb"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#8f9b92",
+        "tonalRamp": [
+          "#080c09",
+          "#222824",
+          "#3f4741",
+          "#5f6961",
+          "#828c84",
+          "#a8b1aa",
+          "#ccd3cd",
+          "#eaf0ec"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink Type",
+        "canonical": "#151c36",
+        "tonalRamp": [
+          "#070a16",
+          "#202637",
+          "#3d445b",
+          "#5b6583",
+          "#7e88a6",
+          "#a5adc7",
+          "#c9d0e6",
+          "#e8eeff"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Ink Type Secondary",
+        "canonical": "#3f4864",
+        "tonalRamp": [
+          "#070b15",
+          "#202636",
+          "#3d445a",
+          "#5c6581",
+          "#7f88a4",
+          "#a5adc6",
+          "#c9d1e5",
+          "#e8eeff"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Ink Type Meta",
+        "canonical": "#5d6680",
+        "tonalRamp": [
+          "#080b14",
+          "#212634",
+          "#3e4458",
+          "#5d657e",
+          "#8089a1",
+          "#a6adc3",
+          "#cad1e3",
+          "#e9eefd"
+        ]
+      },
+      "pen": {
+        "role": "primary",
+        "displayName": "Pen Blue",
+        "canonical": "#2438c4",
+        "tonalRamp": [
+          "#020036",
+          "#0d1768",
+          "#21359f",
+          "#3755d8",
+          "#587dfc",
+          "#83a7ff",
+          "#adcdff",
+          "#d0edff"
+        ]
+      },
+      "pen-hover": {
+        "role": "primary",
+        "displayName": "Pen Pressed",
+        "canonical": "#1b2ca3",
+        "tonalRamp": [
+          "#020231",
+          "#0f1c60",
+          "#243a94",
+          "#3b5acb",
+          "#5d80ef",
+          "#88a9ff",
+          "#b1ceff",
+          "#d4edff"
+        ]
+      },
+      "pen-soft": {
+        "role": "primary",
+        "displayName": "Pen Wash",
+        "canonical": "#dfe3fb",
+        "tonalRamp": [
+          "#090b12",
+          "#242631",
+          "#414453",
+          "#626578",
+          "#85889b",
+          "#aaadbe",
+          "#ced0de",
+          "#eceefa"
+        ]
+      },
+      "ballpoint": {
+        "role": "secondary",
+        "displayName": "Ballpoint Blue-Black",
+        "canonical": "#22306e",
+        "tonalRamp": [
+          "#040821",
+          "#192348",
+          "#334173",
+          "#4f62a1",
+          "#7286c5",
+          "#9aace2",
+          "#c0d0fd",
+          "#e0eeff"
+        ]
+      },
+      "canary": {
+        "role": "secondary",
+        "displayName": "NCR Canary",
+        "canonical": "#f4e6a4",
+        "tonalRamp": [
+          "#100b00",
+          "#2e2601",
+          "#4f4514",
+          "#73662a",
+          "#968a52",
+          "#b9af80",
+          "#dad2ac",
+          "#f6efd0"
+        ]
+      },
+      "canary-soft": {
+        "role": "secondary",
+        "displayName": "NCR Canary Wash",
+        "canonical": "#fbf4d6",
+        "tonalRamp": [
+          "#0e0b03",
+          "#2a2718",
+          "#4a4532",
+          "#6c664e",
+          "#8f8971",
+          "#b3ae99",
+          "#d5d1c0",
+          "#f2efe0"
+        ]
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "NCR Pink",
+        "canonical": "#f5d3d9",
+        "tonalRamp": [
+          "#12080a",
+          "#312125",
+          "#543e42",
+          "#795e63",
+          "#9d8186",
+          "#bfa7ab",
+          "#e0cbce",
+          "#fbeaec"
+        ]
+      },
+      "stamp": {
+        "role": "tertiary",
+        "displayName": "Stamp Vermilion",
+        "canonical": "#c8361f",
+        "tonalRamp": [
+          "#260000",
+          "#520000",
+          "#821100",
+          "#b52c16",
+          "#dc5a44",
+          "#f98a75",
+          "#ffb5a3",
+          "#ffd8c9"
+        ]
+      },
+      "crit": {
+        "role": "tertiary",
+        "displayName": "Critical Red",
+        "canonical": "#a3231a",
+        "tonalRamp": [
+          "#240000",
+          "#4e0302",
+          "#7d1d15",
+          "#ae372b",
+          "#d46052",
+          "#f28f80",
+          "#ffb8ab",
+          "#ffdbcf"
+        ]
+      },
+      "crit-bg": {
+        "role": "tertiary",
+        "displayName": "Critical Wash",
+        "canonical": "#fbe2dd",
+        "tonalRamp": [
+          "#110908",
+          "#2f2321",
+          "#51413e",
+          "#75615d",
+          "#988480",
+          "#bba9a6",
+          "#dccdca",
+          "#f8ebe9"
+        ]
+      },
+      "high": {
+        "role": "tertiary",
+        "displayName": "High Amber",
+        "canonical": "#84500a",
+        "tonalRamp": [
+          "#190600",
+          "#3b1e00",
+          "#623b08",
+          "#8b591f",
+          "#af7e4a",
+          "#d0a57a",
+          "#eecaa6",
+          "#ffe9cc"
+        ]
+      },
+      "high-bg": {
+        "role": "tertiary",
+        "displayName": "High Wash",
+        "canonical": "#f7e6c3",
+        "tonalRamp": [
+          "#100a02",
+          "#2e2514",
+          "#4f442c",
+          "#726447",
+          "#96886b",
+          "#b9ad94",
+          "#dad0bb",
+          "#f6eedd"
+        ]
+      },
+      "low": {
+        "role": "tertiary",
+        "displayName": "Low Blue",
+        "canonical": "#1c5394",
+        "tonalRamp": [
+          "#000a23",
+          "#06264b",
+          "#1d4577",
+          "#3467a6",
+          "#5a8bca",
+          "#87b1e7",
+          "#b1d4ff",
+          "#d4f1ff"
+        ]
+      },
+      "low-bg": {
+        "role": "tertiary",
+        "displayName": "Low Wash",
+        "canonical": "#dbe6f5",
+        "tonalRamp": [
+          "#080b10",
+          "#22272e",
+          "#3f464f",
+          "#5e6773",
+          "#818a96",
+          "#a7afb9",
+          "#cbd2da",
+          "#eaeff6"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Normal Green",
+        "canonical": "#286b43",
+        "tonalRamp": [
+          "#001003",
+          "#072f18",
+          "#1e5132",
+          "#37754e",
+          "#5e9872",
+          "#8bbb9a",
+          "#b5ddc0",
+          "#d8f8e1"
+        ]
+      },
+      "ok-bg": {
+        "role": "tertiary",
+        "displayName": "Normal Wash",
+        "canonical": "#dcefe1",
+        "tonalRamp": [
+          "#070d09",
+          "#202922",
+          "#3c4940",
+          "#5b6b5f",
+          "#7e8e82",
+          "#a5b2a8",
+          "#c9d4cc",
+          "#e8f1ea"
+        ]
+      },
+      "cap-edta": {
+        "role": "tertiary",
+        "displayName": "EDTA Lavender Cap",
+        "canonical": "#8a6cc9",
+        "tonalRamp": [
+          "#0f0324",
+          "#2c194c",
+          "#4c3578",
+          "#6f52a8",
+          "#9177cb",
+          "#b5a0e8",
+          "#d6c6ff",
+          "#f3e6ff"
+        ]
+      },
+      "cap-citrate": {
+        "role": "tertiary",
+        "displayName": "Citrate Light Blue Cap",
+        "canonical": "#6cb4e4",
+        "tonalRamp": [
+          "#000d1d",
+          "#002a42",
+          "#0f4a6b",
+          "#276d97",
+          "#5291ba",
+          "#82b5d9",
+          "#add7f5",
+          "#d1f4ff"
+        ]
+      },
+      "cap-naf": {
+        "role": "tertiary",
+        "displayName": "Fluoride Grey Cap",
+        "canonical": "#8f969e",
+        "tonalRamp": [
+          "#090b0e",
+          "#23272b",
+          "#41464b",
+          "#61676e",
+          "#848a91",
+          "#a9aeb5",
+          "#cdd1d7",
+          "#ebeff3"
+        ]
+      },
+      "cap-sst": {
+        "role": "tertiary",
+        "displayName": "SST Gold Cap",
+        "canonical": "#d4a21c",
+        "tonalRamp": [
+          "#180600",
+          "#3b2000",
+          "#613d00",
+          "#895d00",
+          "#ad8200",
+          "#cda958",
+          "#ebcd8e",
+          "#ffecb8"
+        ]
+      },
+      "cap-lihep": {
+        "role": "tertiary",
+        "displayName": "Li-Heparin Green Cap",
+        "canonical": "#3d9a5b",
+        "tonalRamp": [
+          "#001200",
+          "#00310f",
+          "#025426",
+          "#1d7940",
+          "#4d9d64",
+          "#7fc08f",
+          "#ace0b7",
+          "#d0fbd9"
+        ]
+      },
+      "cap-abg": {
+        "role": "tertiary",
+        "displayName": "ABG Teal",
+        "canonical": "#2e7d74",
+        "tonalRamp": [
+          "#00100d",
+          "#002e29",
+          "#115049",
+          "#2a746b",
+          "#54978e",
+          "#84bab2",
+          "#afdcd5",
+          "#d3f7f2"
+        ]
+      },
+      "cap-urine": {
+        "role": "tertiary",
+        "displayName": "Urine Cup Amber",
+        "canonical": "#e2a93b",
+        "tonalRamp": [
+          "#190500",
+          "#3c1f00",
+          "#633c00",
+          "#8d5b00",
+          "#b07f16",
+          "#d0a75e",
+          "#eecb92",
+          "#ffeabb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline on the ink band of check-in and report; 2rem, 2.6rem from sm."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Case title on the patient sheet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sheet-head and step titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Symptoms, choices, explanations; line-height 1.65 for Thai."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case field-group labels inside sheets, text-3."
+      },
+      "hand": {
+        "displayName": "Hand (Sriracha)",
+        "purpose": "Only content the technologist authored: name, call-log entries, seen ticks."
+      },
+      "mono-clock": {
+        "displayName": "Mono Clock",
+        "purpose": "Shift clock and countdown, tabular."
+      },
+      "mono-id": {
+        "displayName": "Mono ID",
+        "purpose": "Specimen IDs, case codes, form numbers, measured values, key hints."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 0 rgba(21,28,54,0.04), 0 8px 24px -16px rgba(21,28,54,0.18)",
+        "purpose": "Every form sheet."
+      },
+      {
+        "name": "pen-lift",
+        "value": "0 1px 0 rgba(255,255,255,0.15) inset, 0 6px 14px -6px rgba(36,56,196,0.6)",
+        "purpose": "Primary button only; removed when disabled."
+      },
+      {
+        "name": "drawer",
+        "value": "-12px 0 40px -12px rgba(11,19,48,.45)",
+        "purpose": "Glossary side sheet over a 45% ink scrim."
+      },
+      {
+        "name": "cap-stripe",
+        "value": "inset 0 3px 0 <cap colour>",
+        "purpose": "Tube-cap tag on panel cards (not depth)."
+      },
+      {
+        "name": "stamp-frame",
+        "value": "inset 0 0 0 2px var(--paper-2), inset 0 0 0 3.5px var(--stamp)",
+        "purpose": "Double-ruled frame of the rubber stamp."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Field underline and general state transitions (160ms)."
+      },
+      {
+        "name": "state-fast",
+        "value": "150ms",
+        "purpose": "Button, card and row hover/selection transitions."
+      },
+      {
+        "name": "stamp-drop",
+        "value": "spring stiffness 520, damping 22, mass 0.8, delay 320ms; scale 1.9→1, rotate -14→-6deg",
+        "purpose": "Critical stamp landing on the result slip."
+      },
+      {
+        "name": "log-write",
+        "value": "clip-path reveal left→right, 900ms, cubic-bezier(0.45, 0, 0.2, 1), delay 550ms",
+        "purpose": "New call-log entry written in by hand."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions collapse to 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "container",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The current action, in pen blue. One per view.",
+      "html": "<button class=\"ds-btn-primary\">Start shift <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border:0; border-radius:6px; background:var(--pen,#2438c4); color:#fff; font-weight:600; font-size:0.9rem; box-shadow:0 1px 0 rgba(255,255,255,0.15) inset, 0 6px 14px -6px rgba(36,56,196,0.6); cursor:pointer; transition:background-color 150ms, transform 150ms; } .ds-btn-primary:hover { background:var(--pen-hover,#1b2ca3); } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:focus-visible { outline:2px solid var(--pen,#2438c4); outline-offset:2px; } .ds-btn-primary:disabled { background:var(--rule-strong,#8f9b92); box-shadow:none; cursor:not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternative actions on sheet paper with a strong rule border.",
+      "html": "<button class=\"ds-btn-secondary\">Lab simulator</button>",
+      "css": ".ds-btn-secondary { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px; border:1px solid var(--rule-strong,#8f9b92); border-radius:6px; background:var(--paper-2,#f7f9f5); color:var(--text,#151c36); font-weight:500; font-size:0.88rem; cursor:pointer; transition:background-color 150ms, border-color 150ms; } .ds-btn-secondary:hover { border-color:var(--text-3,#5d6680); background:#fff; } .ds-btn-secondary:focus-visible { outline:2px solid var(--pen,#2438c4); outline-offset:2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet utility action; pen appears only on hover.",
+      "html": "<button class=\"ds-btn-ghost\">Shuffle case</button>",
+      "css": ".ds-btn-ghost { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 8px; border:0; border-radius:6px; background:transparent; color:var(--text-2,#3f4864); font-weight:500; font-size:0.82rem; cursor:pointer; transition:color 150ms, background-color 150ms; } .ds-btn-ghost:hover { color:var(--pen,#2438c4); background:rgba(223,227,251,0.6); } .ds-btn-ghost:focus-visible { outline:2px solid var(--pen,#2438c4); outline-offset:2px; }"
+    },
+    {
+      "name": "Ruled Field",
+      "kind": "input",
+      "refersTo": "field-line",
+      "description": "A form line, not a box. The name is written in the technologist's hand.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Name</span><input class=\"ds-field-line\" type=\"text\" placeholder=\"Your name\" value=\"Ploy S.\"></label>",
+      "css": ".ds-field { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:grid; gap:6px; max-width:280px; } .ds-field-label { font-size:0.8rem; font-weight:500; color:var(--text-2,#3f4864); } .ds-field-line { height:40px; background:transparent; border:0; border-bottom:1.5px solid var(--rule-strong,#8f9b92); border-radius:0; font-family:Sriracha, Anuphan, cursive; font-size:1.05rem; color:var(--ballpoint,#22306e); caret-color:var(--pen,#2438c4); transition:border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-field-line::placeholder { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; font-size:0.95rem; color:rgba(93,102,128,0.7); } .ds-field-line:hover { border-bottom-color:var(--text-3,#5d6680); } .ds-field-line:focus { outline:none; border-bottom-color:var(--pen,#2438c4); }"
+    },
+    {
+      "name": "Ink Header",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "The night-ink shell rail with pen-on-ink active underline.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\">MedTech Pulse</span><a class=\"ds-nav-tab is-active\" href=\"#\">Check in</a><a class=\"ds-nav-tab\" href=\"#\">Lab simulator</a></nav>",
+      "css": ".ds-nav { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:flex; align-items:stretch; gap:8px; height:56px; padding:0 24px; background:var(--ink-950,#0b1330); color:var(--ink-text,#e3e8f8); } .ds-nav-brand { display:flex; align-items:center; margin-right:16px; font-weight:600; font-size:0.98rem; letter-spacing:-0.01em; } .ds-nav-tab { position:relative; display:flex; align-items:center; padding:0 12px; font-size:0.88rem; font-weight:500; color:var(--ink-text-2,#a3afd4); text-decoration:none; transition:color 150ms; } .ds-nav-tab:hover { color:#fff; } .ds-nav-tab.is-active { color:#fff; } .ds-nav-tab.is-active::after { content:''; position:absolute; left:8px; right:8px; bottom:0; height:2px; border-radius:2px 2px 0 0; background:#9fb0ff; } .ds-nav-tab:focus-visible { outline:2px solid #9fb0ff; outline-offset:2px; }"
+    },
+    {
+      "name": "Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "A section of the lab form: hairline border, soft paper shadow, form number in the head.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-head\"><h2>Sign in to the shift</h2><span class=\"ds-mono\">FORM MT-NS/01</span></div><div class=\"ds-sheet-body\">Five cases, 75 seconds each. Order, read, call.</div></section>",
+      "css": ".ds-sheet { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; max-width:420px; background:var(--paper-2,#f7f9f5); border:1px solid var(--rule,#c6cfc6); border-radius:6px; box-shadow:0 1px 0 rgba(21,28,54,0.04), 0 8px 24px -16px rgba(21,28,54,0.18); color:var(--text,#151c36); } .ds-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; border-bottom:1px solid var(--rule,#c6cfc6); } .ds-sheet-head h2 { margin:0; font-size:0.95rem; font-weight:600; } .ds-mono { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:0.72rem; color:var(--text-3,#5d6680); } .ds-sheet-body { padding:16px; font-size:0.95rem; line-height:1.55; color:var(--text-2,#3f4864); }"
+    },
+    {
+      "name": "Panel Card",
+      "kind": "custom",
+      "refersTo": "panel-card",
+      "description": "Orderable test panel tagged by its tube-cap colour; pen when selected.",
+      "html": "<div class=\"ds-panels\"><button class=\"ds-panel\" aria-pressed=\"false\" style=\"box-shadow: inset 0 3px 0 #8a6cc9\"><span class=\"ds-panel-name\"><svg viewBox=\"0 0 12 20\" width=\"12\" height=\"20\" aria-hidden=\"true\"><rect x=\"1\" y=\"0.8\" width=\"10\" height=\"4.4\" rx=\"1.2\" fill=\"#8a6cc9\"/><path d=\"M2.2 5.2h7.6v10.6a3.8 3.8 0 0 1-7.6 0V5.2Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg> CBC</span><span class=\"ds-panel-sub\">Hb, Hct, WBC</span></button><button class=\"ds-panel is-on\" aria-pressed=\"true\" style=\"box-shadow: inset 0 3px 0 #8a6cc9\"><span class=\"ds-panel-name\"><svg viewBox=\"0 0 12 20\" width=\"12\" height=\"20\" aria-hidden=\"true\"><rect x=\"1\" y=\"0.8\" width=\"10\" height=\"4.4\" rx=\"1.2\" fill=\"#8a6cc9\"/><path d=\"M2.2 5.2h7.6v10.6a3.8 3.8 0 0 1-7.6 0V5.2Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"/></svg> Plt/Smear</span><span class=\"ds-panel-sub\">Platelets, smear</span></button></div>",
+      "css": ".ds-panels { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:flex; gap:8px; } .ds-panel { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:flex; flex-direction:column; gap:4px; width:150px; text-align:left; padding:10px 10px 8px; border:1px solid var(--rule,#c6cfc6); border-radius:6px; background:var(--paper-2,#f7f9f5); cursor:pointer; transition:border-color 150ms, background-color 150ms; } .ds-panel:hover { border-color:var(--rule-strong,#8f9b92); background:#fff; } .ds-panel:focus-visible { outline:2px solid var(--pen,#2438c4); outline-offset:2px; } .ds-panel-name { display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.84rem; color:var(--text,#151c36); } .ds-panel-name svg { color:var(--text-3,#5d6680); } .ds-panel-sub { font-size:0.72rem; line-height:1.35; color:var(--text-3,#5d6680); } .ds-panel.is-on { border-color:var(--pen,#2438c4); background:var(--pen-soft,#dfe3fb); outline:1px solid var(--pen,#2438c4); outline-offset:-2px; } .ds-panel.is-on .ds-panel-name { color:var(--pen,#2438c4); }"
+    },
+    {
+      "name": "Result Flags",
+      "kind": "chip",
+      "refersTo": "flag-critical",
+      "description": "Status by glyph shape and text label, with colour as the third channel.",
+      "html": "<div class=\"ds-flags\"><span class=\"ds-flag ds-flag-crit\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/></svg> Critical high</span><span class=\"ds-flag ds-flag-high\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg> High</span><span class=\"ds-flag ds-flag-ok\">Normal</span></div>",
+      "css": ".ds-flags { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:flex; gap:8px; align-items:center; } .ds-flag { display:inline-flex; align-items:center; gap:4px; padding:2px 6px; border-radius:4px; font-size:0.74rem; font-weight:600; white-space:nowrap; } .ds-flag-crit { background:var(--crit,#a3231a); color:#fff; } .ds-flag-high { background:var(--high-bg,#f7e6c3); color:var(--high,#84500a); } .ds-flag-ok { color:var(--ok,#286b43); }"
+    },
+    {
+      "name": "Call Log Row",
+      "kind": "custom",
+      "refersTo": "call-log",
+      "description": "A logbook line: vermilion margin, mono time, the call written in ballpoint hand.",
+      "html": "<ol class=\"ds-log\"><li><span class=\"ds-log-time\">23:33</span><span class=\"ds-log-body\"><span class=\"ds-log-code\">DHF</span><span class=\"ds-log-hand\">Plt 42 <span class=\"ds-log-to\">→ ER physician</span></span><span class=\"ds-log-tag\">CRITICAL</span></span></li></ol>",
+      "css": ".ds-log { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; list-style:none; margin:0; padding:0; max-width:520px; background:var(--paper-2,#f7f9f5) linear-gradient(to right, transparent 4.75rem, rgba(200,54,31,.28) 4.75rem, rgba(200,54,31,.28) calc(4.75rem + 1px), transparent calc(4.75rem + 1px)); border:1px solid var(--rule,#c6cfc6); border-radius:6px; } .ds-log li { display:grid; grid-template-columns:4.75rem 1fr; align-items:baseline; font-size:0.9rem; } .ds-log-time { padding:10px 0 10px 16px; font-family:'JetBrains Mono', ui-monospace, monospace; font-variant-numeric:tabular-nums; color:var(--text-2,#3f4864); } .ds-log-body { display:flex; align-items:baseline; gap:12px; padding:10px 16px; } .ds-log-code { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:0.72rem; color:var(--text-3,#5d6680); } .ds-log-hand { font-family:Sriracha, Anuphan, cursive; font-size:1.05rem; color:var(--ballpoint,#22306e); } .ds-log-to { color:var(--text-2,#3f4864); } .ds-log-tag { margin-left:auto; padding:2px 6px; border-radius:4px; background:var(--crit,#a3231a); color:#fff; font-size:0.7rem; font-weight:700; }"
+    },
+    {
+      "name": "Critical Stamp",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "The rubber stamp that lands on the result slip after a correct critical call.",
+      "html": "<div class=\"ds-stamp\"><div class=\"ds-stamp-label\">Critical value called</div><div class=\"ds-stamp-meta\">23:33 · MT-04</div></div>",
+      "css": ".ds-stamp { font-family: Anuphan, ui-sans-serif, system-ui, sans-serif; display:inline-block; padding:8px 16px; text-align:center; color:var(--stamp,#c8361f); border:2.5px solid var(--stamp,#c8361f); border-radius:6px; box-shadow:inset 0 0 0 2px var(--paper-2,#f7f9f5), inset 0 0 0 3.5px var(--stamp,#c8361f); transform:rotate(-6deg); opacity:0.94; mix-blend-mode:multiply; } .ds-stamp-label { font-size:1.08rem; font-weight:700; letter-spacing:0.02em; line-height:1.2; } .ds-stamp-meta { font-family:'JetBrains Mono', ui-monospace, monospace; font-size:0.84rem; font-weight:700; font-variant-numeric:tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Critical-Call Logbook",
+    "overview": "**Creative North Star: \"The Critical-Call Logbook\"**\n\nThe app is the technologist's own paperwork on a night bench. A night-ink navy shell (the hours, the clock, the route through the shift) holds a pale, cool form-paper work surface ruled with hairlines. Sections are sheets of a lab form with form numbers in their headers; secondary fields take the tints of NCR carbonless copies (canary, pink). Every test panel carries the cap colour of the tube it is drawn into, so the bench's real colour code becomes the interface's colour code.\n\nColour is rationed by meaning, not decoration. One pen blue marks what you do next. One ballpoint blue-black, written in a Thai hand face, appears only where the technologist has written something themselves. Rubber-stamp vermilion is the alarm, and it lands as a stamp on the result slip when a critical call is made. Everything else is ink, paper and rule.\n\nDensity is that of a working form: compact type (most labels 0.72-0.86rem), tight sheet heads, results set in tabular monospace so columns read under a 75-second timer. Motion is physical and brief: a stamp drops with a spring, a log entry is \"written\" left to right, and everything collapses under reduced motion.",
+    "keyCharacteristics": [
+      "Two materials: night-ink shell above, cool form paper below; sheets overlap the ink band by 24px.",
+      "Hairline form rules (1px `rule`) instead of cards floating on shadows.",
+      "Tube-cap colours tag every panel, as a 3px cap stripe and a drawn tube icon.",
+      "Result status is carried by glyph shape and a text label, with colour as a third channel.",
+      "Three faces with strict jobs: Anuphan UI, Sriracha handwriting, JetBrains Mono for numbers and IDs."
+    ],
+    "rules": [
+      {
+        "name": "The One Pen Rule",
+        "body": "Pen blue marks the current action. If a pen-blue element is not something the user is about to press, select, or is focused on, it is the wrong colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Own Hand Rule",
+        "body": "Ballpoint and Sriracha appear together, and only on content the technologist authored (their name, their log entries, their tick marks). System text is never handwritten.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stamp Means Alarm Rule",
+        "body": "Vermilion is the stamp and the alarm. It never decorates, never marks a neutral state, and the critical stamp is its loudest single use on a screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cap Code Rule",
+        "body": "Tube-cap colours belong to specimens. A panel is tagged with its container's cap; the cap hues are never reused as accents for anything else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Measurement Rule",
+        "body": "JetBrains Mono is only for things an instrument or a form numbers: times, values, specimen and form IDs, keyboard hints. Prose and labels stay in Anuphan.",
+        "section": "typography"
+      },
+      {
+        "name": "The Thai Leading Rule",
+        "body": "Thai text gets more leading than Latin (1.65 vs 1.55 body); never tighten line-height below that for Thai copy.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Not Plastic Rule",
+        "body": "Sheets get one soft shadow and a hairline border. No stacked elevations, no glows; the pen button is the only lifted control.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** reserve pen blue (#2438c4) for the current action, selection and focus; use pen-on-ink (#9fb0ff) for that role on the navy shell.",
+      "**Do** set anything the technologist writes in Sriracha ballpoint, and nothing else.",
+      "**Do** tag every test panel and specimen with its real tube-cap colour.",
+      "**Do** carry every result flag with a shape-coded glyph and a text label, never colour alone.",
+      "**Do** set times, values, specimen IDs and form numbers in JetBrains Mono with tabular numerals.",
+      "**Do** build sections as ruled sheets (1px rule, 6px corners, Sheet shadow) on form paper.",
+      "**Do** use NCR pink for duplicate copies and canary for secondary fields and notes."
+    ],
+    "donts": [
+      "**Don't** use stamp vermilion or critical red for anything that is not critical, missed, or time-critical.",
+      "**Don't** handwrite system copy, headings, or labels.",
+      "**Don't** reuse tube-cap hues as general accents or chart colours.",
+      "**Don't** set prose or labels in JetBrains Mono.",
+      "**Don't** add a second filled primary button to a view.",
+      "**Don't** box text inputs; they are ruled lines."
+    ]
+  }
+}

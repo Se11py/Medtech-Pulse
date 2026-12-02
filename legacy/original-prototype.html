@@ -1,0 +1,3593 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedTech Night Shift: Smart Lab Simulator &amp; Case Challenge</title>
+  <style>
+    /* ======================================================================
+       1. DESIGN TOKENS & PURE CSS STYLING (Zero External CDN Dependencies)
+       ====================================================================== */
+    :root {
+      --bg-canvas: #080f1c;
+      --bg-surface: #0e1a2d;
+      --bg-card: #14233b;
+      --bg-card-elevated: #1a2d4c;
+      --bg-input: #0a1322;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(45, 212, 191, 0.48);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --teal-300: #5eead4;
+      --teal-400: #2dd4bf;
+      --teal-500: #14b8a6;
+      --teal-600: #0d9488;
+      --sky-400: #38bdf8;
+      --amber-400: #fbbf24;
+      --coral-400: #fb7185;
+      --coral-500: #f43f5e;
+      --emerald-400: #34d399;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 16px 38px rgba(2, 6, 23, 0.55);
+      --font-sans: "Noto Sans Thai", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.15), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.13), transparent 38%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--teal-400);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ======================================================================
+       2. TOP LIS WORKSTATION BAR
+       ====================================================================== */
+    .lis-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 15, 28, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lis-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mascot {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(56, 189, 248, 0.2));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .lis-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: rgba(20, 184, 166, 0.14);
+      color: var(--teal-300);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--teal-400), var(--teal-600));
+      color: #032624;
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-elevated);
+      color: #ffffff;
+    }
+
+    .tool-btn.muted {
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fda4af;
+    }
+
+    /* ======================================================================
+       3. CONTAINER & CARD SURFACES
+       ====================================================================== */
+    .main-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(26, 45, 76, 0.72), rgba(14, 26, 45, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .section-heading {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      margin: 0 0 14px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    /* ======================================================================
+       4. CHECK-IN SCREEN & LIVE DUTY ROSTER
+       ====================================================================== */
+    .portfolio-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(125deg, rgba(20, 184, 166, 0.16), rgba(56, 189, 248, 0.13));
+      border: 1px solid rgba(45, 212, 191, 0.34);
+      margin-bottom: 18px;
+    }
+
+    .portfolio-banner h1 {
+      margin: 0 0 4px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .portfolio-banner p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .checkin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--teal-400);
+      outline: none;
+    }
+
+    .btn-ghost-sm {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-ghost-sm:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-elevated);
+      color: #ffffff;
+    }
+
+    .role-guidance-box {
+      margin-top: 8px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 184, 166, 0.11);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      font-size: 0.82rem;
+      color: #99f6e4;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--teal-400), var(--teal-600));
+      color: #032624;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(20, 184, 166, 0.28);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: #243b61;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th,
+    td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.85);
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      white-space: nowrap;
+    }
+
+    /* ======================================================================
+       5. CHALLENGE HUD, 75s CLOCK & 3-STEP WORKFLOW
+       ====================================================================== */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .hud-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hud-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hud-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+    }
+
+    .timer-box.urgent {
+      border-color: rgba(251, 113, 133, 0.72);
+      background: rgba(244, 63, 94, 0.16);
+      animation: urgentPulse 1s infinite;
+    }
+
+    .timer-box.urgent .hud-value {
+      color: #fda4af;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .clock-hand-spin {
+      transform-origin: 20px 20px;
+      animation: clockTick 1s steps(1, end) infinite;
+    }
+
+    @keyframes clockTick {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(90deg); }
+      50% { transform: rotate(180deg); }
+      75% { transform: rotate(270deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .case-layout {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .case-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .severity-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .severity-moderate {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .severity-high {
+      background: rgba(251, 146, 60, 0.18);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.42);
+    }
+
+    .severity-critical {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .patient-meta {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .symptom-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 19, 34, 0.82);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.87rem;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    /* SVG Clinical Visual Inspection Monitor */
+    .visual-monitor {
+      border-radius: var(--radius-md);
+      background: #070f1b;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 12px;
+    }
+
+    .monitor-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .visual-svg-wrap {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #0c1a2e;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .visual-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+    }
+
+    .hotspot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .hotspot-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hotspot-btn.active,
+    .hotspot-btn:hover {
+      background: rgba(20, 184, 166, 0.26);
+      border-color: var(--teal-400);
+      color: #ffffff;
+    }
+
+    .hotspot-detail {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 184, 166, 0.11);
+      border-left: 3px solid var(--teal-400);
+      font-size: 0.82rem;
+      color: #ccfbf1;
+    }
+
+    /* Stepper Indicator */
+    .step-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .step-chip {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .step-chip.active {
+      background: rgba(20, 184, 166, 0.16);
+      border-color: var(--teal-400);
+      color: var(--teal-300);
+    }
+
+    .step-chip.done {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+    }
+
+    /* Step 1: Lab Test Ordering Grid */
+    .lab-order-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .lab-order-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .test-option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .test-option-card:hover {
+      border-color: rgba(45, 212, 191, 0.45);
+      background: var(--bg-card);
+    }
+
+    .test-option-card.selected {
+      border-color: var(--teal-400);
+      background: rgba(20, 184, 166, 0.14);
+    }
+
+    .test-option-card input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--teal-400);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .test-code-line {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .test-sub-line {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Step 2: Analysis Pipeline & Result Badges */
+    .pipeline-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #091221;
+      border: 1px solid rgba(251, 113, 133, 0.48);
+      margin-bottom: 14px;
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fda4af;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal-400), var(--amber-400), var(--coral-400));
+      transition: width 0.25s ease;
+    }
+
+    .val-low {
+      color: #38bdf8;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .val-high {
+      color: #fbbf24;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .val-critical {
+      color: #fb7185;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .val-normal {
+      color: #34d399;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .abbr-explain {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Step 3: Balanced Choices & Feedback */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--teal-400);
+      background: var(--bg-card-elevated);
+      transform: translateX(2px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .choice-btn.selected-correct {
+      border-color: var(--emerald-400);
+      background: rgba(52, 211, 153, 0.15);
+    }
+
+    .choice-btn.selected-wrong {
+      border-color: var(--coral-400);
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .feedback-panel {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 19, 34, 0.9);
+      border: 1px solid var(--border-strong);
+      margin-top: 10px;
+    }
+
+    .feedback-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-body {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    /* ======================================================================
+       6. FREE SIMULATOR & GLOSSARY MODAL
+       ====================================================================== */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-row {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal-400);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--teal-400);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 740px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .glossary-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 9px;
+    }
+
+    .glossary-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--teal-400);
+      font-size: 0.9rem;
+    }
+
+    .glossary-full {
+      font-size: 0.82rem;
+      color: #bae6fd;
+      margin-left: 6px;
+    }
+
+    .glossary-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ====================================================================
+       TOP LIS WORKSTATION HEADER
+       ==================================================================== -->
+  <header class="lis-header">
+    <div class="lis-header-inner">
+      <div class="brand-group">
+        <div class="brand-mascot" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="18" fill="#FDE68A" />
+            <path d="M14 29C14 16 22 10 32 10C42 10 50 16 50 29" fill="#0F172A" />
+            <circle cx="25" cy="34" r="2.6" fill="#0F172A" />
+            <circle cx="39" cy="34" r="2.6" fill="#0F172A" />
+            <path d="M27 41C29.5 43.5 34.5 43.5 37 41" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" />
+            <rect x="19" y="30" width="11" height="8" rx="2.5" stroke="#14B8A6" stroke-width="2.2" />
+            <rect x="34" y="30" width="11" height="8" rx="2.5" stroke="#14B8A6" stroke-width="2.2" />
+            <line x1="30" y1="34" x2="34" y2="34" stroke="#14B8A6" stroke-width="2.2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">MedTech Night Shift</span>
+            <span class="lis-pill">STATION #MT-TU-04</span>
+            <span id="header-role-badge" class="role-pill">นักเทคนิคการแพทย์เวรดึก</span>
+          </div>
+          <div class="brand-subtitle">
+            Smart Lab Simulator &amp; Case Challenge • Analyzer Status: <strong style="color:#34d399;">ONLINE / READY</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-switch" role="tablist" aria-label="โหมดการทำงาน">
+          <button type="button" id="tab-challenge" class="mode-btn active" role="tab" aria-selected="true">
+            Night Shift Challenge (5 เคส)
+          </button>
+          <button type="button" id="tab-simulator" class="mode-btn" role="tab" aria-selected="false">
+            โหมดจำลองปรับค่าเอง
+          </button>
+        </div>
+
+        <button type="button" id="btn-open-glossary" class="tool-btn">
+          <span>📖</span> คลังคำย่อ
+        </button>
+
+        <button type="button" id="btn-toggle-sound" class="tool-btn" aria-pressed="false">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">เสียงเปิดอยู่</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- ==================================================================
+         VIEW 1: ZERO-LOGIN NIGHT SHIFT CHECK-IN & SHIFT ROSTER
+         ================================================================== -->
+    <section id="view-checkin" class="card">
+      <div class="portfolio-banner">
+        <div>
+          <h1>เวรกะกลางคืนห้องปฏิบัติการเทคนิคการแพทย์ (Night Shift Lab)</h1>
+          <p>
+            เว็บแอปจำลองการปฏิบัติงานเวรกะกลางคืน สำหรับพอร์ตโฟลิโอสมัครเข้าศึกษาต่อสาขาเทคนิคการแพทย์ คณะสหเวชศาสตร์ มหาวิทยาลัยธรรมศาสตร์ — สุ่ม 5 เคสไม่ซ้ำจากคลัง 12 สถานการณ์จริง เลือกสั่งตรวจแล็บ อ่านผล และตัดสินใจเชิงคลินิกครบ 3 ขั้นตอน
+          </p>
+        </div>
+        <svg width="96" height="58" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+          <rect x="8" y="20" width="68" height="34" rx="8" fill="#F8FAFC" />
+          <path d="M76 28H98L110 40V54H76V28Z" fill="#E2E8F0" />
+          <path d="M82 33H95L103 41H82V33Z" fill="#38BDF8" />
+          <rect x="34" y="27" width="16" height="6" rx="2" fill="#F43F5E" />
+          <rect x="39" y="22" width="6" height="16" rx="2" fill="#F43F5E" />
+          <circle cx="30" cy="56" r="9" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5" />
+          <circle cx="92" cy="56" r="9" fill="#0F172A" stroke="#94A3B8" stroke-width="2.5" />
+          <rect x="36" y="6" width="12" height="6" rx="3" fill="#FB7185" />
+        </svg>
+      </div>
+
+      <div class="checkin-grid">
+        <div>
+          <h2 class="section-heading">🌙 ลงชื่อเข้าเวรกะกลางคืน (Instant Check-In)</h2>
+          <p class="section-desc">
+            ไม่ต้องขอสิทธิ์บัญชีหรือล็อกอิน กรอกชื่อ (หรือกดเติมชื่อตัวอย่าง) เลือกตำแหน่ง/แผนก แล้วเริ่มเข้าเวรได้ทันที
+          </p>
+
+          <div class="field-group">
+            <label for="input-player-name" class="field-label">ชื่อผู้เข้าเวร / ผู้ชมพอร์ตโฟลิโอ</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="input-player-name"
+                class="text-input"
+                placeholder="เช่น นศ.ทพ. พิมพ์ชนก หรือ คณะกรรมการ"
+                maxlength="60"
+              />
+              <button type="button" id="btn-quick-name" class="btn-ghost-sm">เติมชื่อตัวอย่าง</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="select-player-role" class="field-label">ตำแหน่งหน้าที่งาน / แผนกที่ปฏิบัติงาน</label>
+            <select id="select-player-role" class="select-input">
+              <option value="นักเทคนิคการแพทย์เวรดึก">นักเทคนิคการแพทย์เวรดึก</option>
+              <option value="นักศึกษาเทคนิคการแพทย์ฝึกหัด">นักศึกษาเทคนิคการแพทย์ฝึกหัด</option>
+              <option value="แผนกโลหิตวิทยา">แผนกโลหิตวิทยา</option>
+              <option value="แผนกเคมีคลินิก">แผนกเคมีคลินิก</option>
+              <option value="แผนกจุลทรรศน์ศาสตร์คลินิกและจุลชีววิทยา">แผนกจุลทรรศน์ศาสตร์คลินิกและจุลชีววิทยา</option>
+            </select>
+            <div id="role-guidance-text" class="role-guidance-box"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button type="button" id="btn-start-shift" class="btn-primary" style="flex:1;min-width:220px;">
+              <span>🩺</span> ลงชื่อเข้าเวรและสุ่มรับเคส (5 เคสไม่ซ้ำ)
+            </button>
+            <button type="button" id="btn-checkin-sim" class="btn-secondary">
+              🎛️ โหมดจำลองปรับค่าเอง
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">📋 บัญชีผู้เข้าเวรคืนนี้ (Live Shift Roster)</h2>
+          <p class="section-desc">
+            รายชื่อผู้ที่ลงชื่อเข้าปฏิบัติงานเวรดึกในเซสชันนี้ พร้อมตำแหน่ง/แผนก เวลา และสถานะคะแนน
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ผู้ปฏิบัติงาน</th>
+                  <th>ตำแหน่ง / แผนก</th>
+                  <th>เวลา</th>
+                  <th>คะแนน</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 2: CHALLENGE MODE (5 NON-REPEATING CASES, 3-STEP WORKFLOW)
+         ================================================================== -->
+    <section id="view-challenge" class="hidden">
+      <div class="hud-bar">
+        <div class="hud-box">
+          <div>
+            <div class="hud-label">ผู้ปฏิบัติงาน &amp; แผนก</div>
+            <div id="hud-player-info" style="font-size:0.85rem;font-weight:700;color:#f8fafc;">-</div>
+          </div>
+          <span>🧪</span>
+        </div>
+
+        <div class="hud-box">
+          <div>
+            <div class="hud-label">เคสที่ปฏิบัติงาน (คลัง 12 เคส)</div>
+            <div id="hud-case-progress" class="hud-value">1 / 5</div>
+          </div>
+          <button type="button" id="btn-reroll-case" class="btn-ghost-sm" style="padding:6px 10px;font-size:0.74rem;" title="สุ่มเคสใหม่ไม่ซ้ำในรอบนี้">
+            🎲 สุ่มเคสใหม่
+          </button>
+        </div>
+
+        <div class="hud-box">
+          <div>
+            <div class="hud-label">คะแนนสะสม</div>
+            <div id="hud-score" class="hud-value">0 pts</div>
+          </div>
+          <span>⭐</span>
+        </div>
+
+        <div id="timer-hud-box" class="hud-box">
+          <div>
+            <div class="hud-label">เวลาคงเหลือต่อเคส</div>
+            <div id="hud-timer" class="hud-value">01:15</div>
+          </div>
+          <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="21" r="15" fill="#0b1524" stroke="#2dd4bf" stroke-width="2.4" />
+            <rect x="17" y="2" width="6" height="4" rx="2" fill="#94a3b8" />
+            <g class="clock-hand-spin">
+              <line x1="20" y1="21" x2="20" y2="10" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="20" y1="21" x2="27" y2="21" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+            <circle cx="20" cy="21" r="2.2" fill="#f8fafc" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="case-stage" class="case-layout">
+        <!-- LEFT COLUMN: PATIENT SYMPTOMS & SVG VISUAL OBSERVATION MONITOR -->
+        <div class="card">
+          <div id="case-severity-badge" class="severity-tag severity-moderate">ระดับความเร่งด่วน</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <h2 id="case-title" class="section-heading" style="margin:0;">ชื่อเคส</h2>
+            <span id="case-specimen-id" class="lis-pill">SPECIMEN #0000</span>
+          </div>
+          <div id="case-patient-meta" class="patient-meta">ข้อมูลผู้ป่วย</div>
+
+          <div class="symptom-box">
+            <strong style="color:var(--teal-300);">อาการสำคัญที่ผู้ป่วยมาพบแพทย์/แล็บ:</strong>
+            <div id="case-symptoms" style="margin-top:4px;"></div>
+          </div>
+
+          <div class="visual-monitor">
+            <div class="monitor-top">
+              <span>CLINICAL VISUAL OBSERVATION MONITOR</span>
+              <span style="color:#34d399;">● LIVE INSPECTION</span>
+            </div>
+            <div id="case-visual-svg" class="visual-svg-wrap"></div>
+            <div id="case-hotspots" class="hotspot-bar"></div>
+            <div id="case-hotspot-detail" class="hotspot-detail">
+              แตะจุดสังเกตบนภาพเพื่อดูข้อสังเกตทางคลินิกประกอบการเลือกตรวจแล็บ
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 3-STEP WORKFLOW (ORDER LABS -> ANALYZE/RESULTS -> ACTION CHOICE) -->
+        <div class="card">
+          <div class="step-stepper">
+            <div id="step-chip-1" class="step-chip active">1. เลือกสั่งตรวจแล็บ</div>
+            <div id="step-chip-2" class="step-chip">2. วิเคราะห์ &amp; แสดงผล</div>
+            <div id="step-chip-3" class="step-chip">3. เลือกแนวทางปฏิบัติ</div>
+          </div>
+
+          <!-- STEP 1: ORDER LAB TESTS -->
+          <div id="step-1-panel">
+            <h3 class="section-heading" style="font-size:1rem;">🧪 ขั้นที่ 1: เลือกรายการตรวจทางห้องปฏิบัติการ</h3>
+            <p class="section-desc">
+              พิจารณาอาการผู้ป่วยและภาพสังเกตทางคลินิก แล้วเลือกรายการตรวจที่เหมาะสมก่อนส่งวิเคราะห์
+            </p>
+            <div id="lab-order-grid" class="lab-order-grid"></div>
+            <button type="button" id="btn-run-labs" class="btn-primary">
+              ⚡ ส่งตรวจและวิเคราะห์ผลแล็บ (Run Lab Analysis)
+            </button>
+          </div>
+
+          <!-- STEP 2: ANALYSIS PIPELINE & LAB RESULTS -->
+          <div id="step-2-panel" class="hidden" style="margin-top:14px;">
+            <div id="analysis-pipeline" class="pipeline-box hidden">
+              <div class="pipeline-header">
+                <span id="pipeline-step-label">🚨 กำลังวิเคราะห์ผลแล็บฉุกเฉิน...</span>
+                <span id="pipeline-percent" style="font-family:var(--font-mono);">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="pipeline-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="lab-results-block" class="hidden">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <h3 class="section-heading" style="font-size:1rem;margin:0;">📊 ขั้นที่ 2: ผลการตรวจทางห้องปฏิบัติการ</h3>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="order-relevance-badge" class="status-badge">ประเมินการสั่งตรวจ</span>
+                  <button type="button" id="btn-inline-glossary" class="btn-ghost-sm" style="padding:5px 9px;font-size:0.74rem;">
+                    📖 คำย่อแล็บ
+                  </button>
+                </div>
+              </div>
+              <div id="order-feedback-note" class="section-desc" style="margin-bottom:10px;"></div>
+
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>รายการตรวจ / คำย่อ</th>
+                      <th>ผลตรวจ</th>
+                      <th>ค่าอ้างอิง</th>
+                      <th>สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="case-lab-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: NEXT CLINICAL ACTION CHOICE -->
+          <div id="step-3-panel" class="hidden" style="margin-top:8px;">
+            <h3 class="section-heading" style="font-size:1rem;">🎯 ขั้นที่ 3: เลือกแนวทางการปฏิบัติต่อไป</h3>
+            <p class="section-desc" style="margin-bottom:8px;">
+              พิจารณาผลตรวจร่วมกับอาการผู้ป่วย แล้วเลือกช้อยส์การปฏิบัติที่เหมาะสมที่สุด
+            </p>
+            <div id="case-choices" class="choice-list"></div>
+
+            <div id="case-feedback" class="feedback-panel hidden">
+              <div id="feedback-title" class="feedback-title"></div>
+              <div id="feedback-body" class="feedback-body"></div>
+              <button type="button" id="btn-next-case" class="btn-primary">
+                ไปยังเคสถัดไป →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- END-OF-SHIFT SUMMARY REPORT -->
+      <div id="shift-summary" class="card hidden">
+        <h2 class="section-heading">📑 สรุปผลการปฏิบัติงานเวรกะกลางคืน (End-of-Shift Evaluation)</h2>
+        <p id="summary-subtitle" class="section-desc"></p>
+
+        <div class="summary-stats">
+          <div class="stat-card">
+            <div class="hud-label">คะแนนรวมทั้งหมด</div>
+            <div id="summary-score" class="stat-num">0 / 500</div>
+          </div>
+          <div class="stat-card">
+            <div class="hud-label">ตอบถูกตามหลักการ</div>
+            <div id="summary-correct" class="stat-num">0 / 5</div>
+          </div>
+          <div class="stat-card">
+            <div class="hud-label">ระดับผลการประเมิน</div>
+            <div id="summary-grade" class="stat-num">-</div>
+          </div>
+        </div>
+
+        <div id="summary-role-note" class="role-guidance-box" style="margin-bottom:16px;"></div>
+
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>เคส</th>
+                <th>สถานการณ์</th>
+                <th>คะแนน</th>
+                <th>สรุปการประเมินและคำอธิบาย</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" id="btn-replay-shift" class="btn-primary" style="flex:1;min-width:210px;">
+            🎲 เริ่มเวรรอบใหม่ (สุ่ม 5 เคสไม่ซ้ำ)
+          </button>
+          <button type="button" id="btn-open-sim-from-summary" class="btn-secondary">
+            🎛️ โหมดจำลองปรับค่าเอง
+          </button>
+          <button type="button" id="btn-back-checkin" class="btn-secondary">
+            กลับหน้าลงชื่อเข้าเวร
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIEW 3: FREE LAB SIMULATOR MODE
+         ================================================================== -->
+    <section id="view-simulator" class="card hidden">
+      <h2 class="section-heading">🎛️ โหมดจำลองปรับค่าผลตรวจทางห้องปฏิบัติการ (Free Simulator)</h2>
+      <p class="section-desc">
+        ปรับค่าพารามิเตอร์ทางห้องปฏิบัติการได้อิสระ (Hb, WBC, Platelet, FBS, Creatinine, K+, INR) เพื่อดูการแจ้งเตือน Normal / Abnormal / Critical และรายการตรวจติดตามที่แนะนำ
+      </p>
+
+      <div class="preset-row">
+        <button type="button" class="btn-ghost-sm" data-preset="normal">ค่าปกติ (Normal)</button>
+        <button type="button" class="btn-ghost-sm" data-preset="anemia">ภาวะซีด (Anemia)</button>
+        <button type="button" class="btn-ghost-sm" data-preset="infection">เม็ดเลือดขาวสูง (WBC High)</button>
+        <button type="button" class="btn-ghost-sm" data-preset="dka">น้ำตาลสูงจัด (High Glucose)</button>
+        <button type="button" class="btn-ghost-sm" data-preset="hemorrhage">วิกฤตเสียเลือด / เกล็ดเลือดต่ำ</button>
+        <button type="button" class="btn-ghost-sm" data-preset="hyperkalemia">โพแทสเซียมสูงวิกฤต (K+ High)</button>
+        <button type="button" class="btn-ghost-sm" data-preset="coagulopathy">การแข็งตัวของเลือดผิดปกติ (INR สูง)</button>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>Hb</strong> (Hemoglobin • อ้างอิง 12.0–16.0 g/dL)</span>
+              <span id="sim-hb-val" class="val-normal">13.8 g/dL</span>
+            </div>
+            <input type="range" id="sim-hb" min="4.0" max="19.0" step="0.2" value="13.8" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>WBC</strong> (White Blood Cell • อ้างอิง 4.5–11.0 ×10³/µL)</span>
+              <span id="sim-wbc-val" class="val-normal">7.2 ×10³/µL</span>
+            </div>
+            <input type="range" id="sim-wbc" min="1.0" max="28.0" step="0.5" value="7.2" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>Platelet</strong> (เกล็ดเลือด • อ้างอิง 150–450 ×10³/µL)</span>
+              <span id="sim-plt-val" class="val-normal">260 ×10³/µL</span>
+            </div>
+            <input type="range" id="sim-plt" min="15" max="600" step="5" value="260" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>FBS</strong> (Fasting Blood Sugar • อ้างอิง 70–99 mg/dL)</span>
+              <span id="sim-fbs-val" class="val-normal">88 mg/dL</span>
+            </div>
+            <input type="range" id="sim-fbs" min="40" max="500" step="5" value="88" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>Creatinine</strong> (การทำงานของไต • อ้างอิง 0.6–1.2 mg/dL)</span>
+              <span id="sim-cr-val" class="val-normal">0.9 mg/dL</span>
+            </div>
+            <input type="range" id="sim-cr" min="0.4" max="6.0" step="0.1" value="0.9" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>K+</strong> (Serum Potassium • อ้างอิง 3.5–5.1 mmol/L)</span>
+              <span id="sim-k-val" class="val-normal">4.2 mmol/L</span>
+            </div>
+            <input type="range" id="sim-k" min="2.0" max="7.5" step="0.1" value="4.2" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span><strong>INR</strong> (Coagulation Ratio • อ้างอิง 0.8–1.2)</span>
+              <span id="sim-inr-val" class="val-normal">1.0</span>
+            </div>
+            <input type="range" id="sim-inr" min="0.7" max="5.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div>
+          <div class="visual-monitor">
+            <div class="monitor-top">
+              <span>SIMULATED LAB PARAMETER GRAPH</span>
+              <span id="sim-alert-tag" class="status-badge">NORMAL RANGE</span>
+            </div>
+            <div id="sim-visual-svg" class="visual-svg-wrap"></div>
+          </div>
+
+          <div class="feedback-panel">
+            <div id="sim-summary-title" class="feedback-title">ภาพรวมผลตรวจจำลอง</div>
+            <div id="sim-summary-text" class="feedback-body" style="margin-bottom:8px;"></div>
+            <div id="sim-followup-tests" style="font-size:0.82rem;color:var(--teal-300);font-weight:600;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       GLOSSARY MODAL (คลังคำย่อการตรวจทางห้องปฏิบัติการ)
+       ==================================================================== -->
+  <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="glossary-title" class="section-heading" style="margin:0;">📖 คลังคำย่อการตรวจทางห้องปฏิบัติการ</h2>
+        <button type="button" id="btn-close-glossary" class="btn-ghost-sm">ปิด ✕</button>
+      </div>
+      <p class="section-desc">คำอธิบายภาษาไทย + ภาษาอังกฤษแบบเข้าใจง่าย สำหรับผู้ชมทั่วไปและผู้สนใจสายเทคนิคการแพทย์</p>
+      <input
+        type="text"
+        id="glossary-search"
+        class="text-input"
+        placeholder="ค้นหาคำย่อ เช่น CBC, Hb, Platelet, FBS, Creatinine, UA, K+, INR..."
+        style="margin-bottom:12px;"
+      />
+      <div id="glossary-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ====================================================================
+         1. SAFE IN-MEMORY STORAGE WRAPPER (Zero localStorage, Sandboxed Safe)
+         ==================================================================== */
+      const SafeMemoryStore = (function () {
+        const memoryMap = new Map();
+        return {
+          get(key) {
+            try {
+              if (memoryMap.has(key)) return memoryMap.get(key);
+              if (window.name && window.name.indexOf("__MT_STATE__:") === 0) {
+                const parsed = JSON.parse(window.name.slice("__MT_STATE__:".length));
+                if (parsed && Object.prototype.hasOwnProperty.call(parsed, key)) {
+                  return parsed[key];
+                }
+              }
+            } catch (e) {
+              // Ignore restricted sandbox access
+            }
+            return null;
+          },
+          set(key, value) {
+            try {
+              memoryMap.set(key, value);
+              const snapshot = {};
+              memoryMap.forEach((v, k) => {
+                snapshot[k] = v;
+              });
+              window.name = "__MT_STATE__:" + JSON.stringify(snapshot);
+            } catch (e) {
+              // Ignore restricted window.name in strict sandboxes
+            }
+          }
+        };
+      })();
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatClock(sec) {
+        const safeSec = Math.max(0, Number(sec) || 0);
+        const mins = Math.floor(safeSec / 60);
+        const rem = safeSec % 60;
+        return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      }
+
+      /* ====================================================================
+         2. GLOSSARY & ROLE DEFINITIONS
+         ==================================================================== */
+      const GLOSSARY_ITEMS = [
+        {
+          code: "CBC",
+          full: "Complete Blood Count",
+          desc: "การตรวจความสมบูรณ์ของเม็ดเลือด (เม็ดเลือดแดง เม็ดเลือดขาว และเกล็ดเลือด) เพื่อประเมินภาวะซีด การติดเชื้อ และความเสี่ยงเลือดออกผิดปกติ"
+        },
+        {
+          code: "Hb",
+          full: "Hemoglobin",
+          desc: "โปรตีนฮีโมโกลบินในเม็ดเลือดแดงที่ทำหน้าที่ขนส่งออกซิเจน ค่าต่ำมากสัมพันธ์กับภาวะซีดรุนแรง อ่อนเพลีย หรือภาวะช็อกจากการเสียเลือด"
+        },
+        {
+          code: "Hct",
+          full: "Hematocrit",
+          desc: "สัดส่วนปริมาตรของเม็ดเลือดแดงต่อปริมาตรเลือดทั้งหมด ใช้ช่วยประเมินความเข้มข้นของเลือด ภาวะขาดน้ำ หรือการสูญเสียเลือด"
+        },
+        {
+          code: "WBC",
+          full: "White Blood Cell Count",
+          desc: "จำนวนเม็ดเลือดขาวซึ่งเป็นเซลล์ระบบภูมิคุ้มกัน ค่าสูงมักพบร่วมกับการอักเสบหรือการติดเชื้อ ส่วนค่าต่ำอาจพบในบางภาวะติดเชื้อไวรัสหรือไขกระดูก"
+        },
+        {
+          code: "Platelet / Smear",
+          full: "Platelet Count & Peripheral Blood Smear",
+          desc: "จำนวนเกล็ดเลือดและการตรวจสเมียร์เลือดใต้กล้องจุลทรรศน์ เพื่อยืนยันจำนวนและรูปร่างเม็ดเลือด/เกล็ดเลือดเมื่อพบค่าผิดปกติหรือค่าวิกฤต"
+        },
+        {
+          code: "UA",
+          full: "Urinalysis (การตรวจปัสสาวะ)",
+          desc: "การตรวจปัสสาวะทั้งทางกายภาพ เคมี และกล้องจุลทรรศน์ เช่น ดูความขุ่น เม็ดเลือดขาว กลูโคส คีโตน และบิลิรูบิน/เลือด"
+        },
+        {
+          code: "FBS / HbA1c",
+          full: "Fasting Blood Sugar & Glycated Hemoglobin",
+          desc: "ระดับน้ำตาลกลูโคสในเลือดและน้ำตาลสะสม หากสูงจัดร่วมกับอาการหอบเหนื่อย ซึมสับสน หรือมีคีโตน ต้องเฝ้าระวังภาวะฉุกเฉินทางเมตาบอลิซึม"
+        },
+        {
+          code: "Creatinine / BUN",
+          full: "Serum Creatinine & Blood Urea Nitrogen",
+          desc: "ตัวชี้วัดการทำงานของไตและสมดุลของเสีย/ภาวะขาดน้ำ หากสูงขึ้นอาจบ่งชี้ภาวะไตทำงานลดลงหรือภาวะขาดน้ำรุนแรง"
+        },
+        {
+          code: "Electrolytes (K+ / Na+)",
+          full: "Serum Potassium & Sodium",
+          desc: "อิเล็กโทรไลต์สำคัญต่อการทำงานของกล้ามเนื้อหัวใจ ระบบประสาท และสมดุลน้ำ หากโพแทสเซียมสูงหรือต่ำมากอาจกระทบต่อจังหวะหัวใจ"
+        },
+        {
+          code: "PT / INR / aPTT",
+          full: "Prothrombin Time, International Normalized Ratio & Activated Partial Thromboplastin Time",
+          desc: "การตรวจเวลาการแข็งตัวของเลือด ใช้ประเมินความเสี่ยงเลือดออกผิดปกติ ภาวะตับทำงานบกพร่อง หรือภาวะเสียเลือดรุนแรง"
+        },
+        {
+          code: "Blood Gas / Lactate",
+          full: "Arterial/Venous Blood Gas & Blood Lactate",
+          desc: "การประเมินสมดุลกรด-ด่าง ออกซิเจน และกรดแลคติกในเลือด เพื่อดูภาวะขาดออกซิเจนของเนื้อเยื่อหรือภาวะช็อก/ติดเชื้อรุนแรง"
+        },
+        {
+          code: "Bilirubin / LFT",
+          full: "Bilirubin & Liver Function Tests (AST / ALT)",
+          desc: "ค่าบิลิรูบินและเอนไซม์ตับ ใช้ประเมินภาวะตัวเหลืองตาเหลือง การทำงานของตับ หรือภาวะเม็ดเลือดแดงแตก"
+        },
+        {
+          code: "Amylase / Lipase",
+          full: "Serum Amylase & Lipase",
+          desc: "เอนไซม์ตับอ่อนที่ช่วยประเมินภาวะตับอ่อนอักเสบเฉียบพลัน ร่วมกับการดูภาวะขาดน้ำและสมดุลเกลือแร่"
+        }
+      ];
+
+      const ROLE_GUIDANCE = {
+        "นักเทคนิคการแพทย์เวรดึก":
+          "นักเทคนิคการแพทย์เวรดึก: เฝ้าระวังค่าวิกฤต (Critical Value) ทวนสอบคุณภาพสิ่งส่งตรวจ และประสานงานกับแพทย์เวรอย่างรวดเร็วในช่วงกลางคืน",
+        "นักศึกษาเทคนิคการแพทย์ฝึกหัด":
+          "นักศึกษาเทคนิคการแพทย์ฝึกหัด: ฝึกเชื่อมโยงอาการผู้ป่วย ภาพทางคลินิก การสั่งตรวจแล็บ และค่าอ้างอิงอย่างเป็นระบบภายใต้หลักเกณฑ์มาตรฐาน",
+        "แผนกโลหิตวิทยา":
+          "แผนกโลหิตวิทยา: เน้นการประเมินความสมบูรณ์ของเม็ดเลือด (CBC, Platelet/Smear, PT/INR/aPTT) ภาวะซีด การแข็งตัวของเลือด และความเสี่ยงเลือดออก",
+        "แผนกเคมีคลินิก":
+          "แผนกเคมีคลินิก: เน้นการวิเคราะห์น้ำตาล (FBS/HbA1c) ค่าไต (Creatinine/BUN) อิเล็กโทรไลต์ (K+/Na+) ค่าตับ (Bilirubin/LFT) และตับอ่อน (Amylase/Lipase)",
+        "แผนกจุลทรรศน์ศาสตร์คลินิกและจุลชีววิทยา":
+          "แผนกจุลทรรศน์ศาสตร์คลินิกและจุลชีววิทยา: เน้นการตรวจปัสสาวะ (UA) ตะกอนเม็ดเลือดขาว คีโตน การคัดกรองการติดเชื้อ และ Blood Gas/Lactate"
+      };
+
+      const dutyRoster = [
+        { name: "นทพ. กวินตรา", role: "นักเทคนิคการแพทย์เวรดึก", time: "23:40 น.", score: "450 / 500", status: "เข้าเวรแล้ว" },
+        { name: "อ.ดร. ปิยธิดา", role: "แผนกเคมีคลินิก", time: "00:05 น.", score: "500 / 500", status: "เสร็จสิ้นเวร" },
+        { name: "นศ.ทพ. ธนภัทร", role: "นักศึกษาเทคนิคการแพทย์ฝึกหัด", time: "00:28 น.", score: "410 / 500", status: "ผ่านเกณฑ์" }
+      ];
+
+      /* ====================================================================
+         3. EXPANDED LAB ORDER CATALOG & 12 DIVERSE CLINICAL CASES
+         ==================================================================== */
+      const LAB_ORDER_CATALOG = [
+        {
+          id: "CBC",
+          title: "CBC (Complete Blood Count)",
+          subtitle: "ตรวจ Hb, Hct, WBC และเม็ดเลือดแดงเบื้องต้น"
+        },
+        {
+          id: "PLT_SMEAR",
+          title: "Platelet & Peripheral Smear",
+          subtitle: "ตรวจนับเกล็ดเลือดและสเมียร์เลือดยืนยันรูปร่าง"
+        },
+        {
+          id: "UA",
+          title: "UA (Urinalysis)",
+          subtitle: "ตรวจปัสสาวะ WBC, Ketone, Bilirubin และตะกอน"
+        },
+        {
+          id: "GLUCOSE_HBA1C",
+          title: "FBS / Glucose & HbA1c",
+          subtitle: "ตรวจระดับน้ำตาลกลูโคสในเลือดและน้ำตาลสะสม"
+        },
+        {
+          id: "RENAL_PANEL",
+          title: "Creatinine & BUN",
+          subtitle: "ตรวจการทำงานของไตและภาวะขาดน้ำ"
+        },
+        {
+          id: "ELECTROLYTES",
+          title: "Electrolytes (K+ / Na+)",
+          subtitle: "ตรวจสมดุลโพแทสเซียมและโซเดียมในเลือด"
+        },
+        {
+          id: "COAG_PANEL",
+          title: "PT / INR & aPTT",
+          subtitle: "ตรวจเวลาการแข็งตัวของเลือดและความเสี่ยงเลือดออก"
+        },
+        {
+          id: "GAS_LACTATE",
+          title: "Blood Gas & Lactate",
+          subtitle: "ตรวจสมดุลกรด-ด่าง ออกซิเจน และกรดแลคติก"
+        },
+        {
+          id: "LFT_BILIRUBIN",
+          title: "Bilirubin & LFT (AST/ALT)",
+          subtitle: "ตรวจบิลิรูบิน ตัวเหลือง และเอนไซม์ตับ"
+        },
+        {
+          id: "PANCREAS_ENZYME",
+          title: "Amylase & Lipase",
+          subtitle: "ตรวจเอนไซม์ตับอ่อนในภาวะปวดท้องเฉียบพลัน"
+        }
+      ];
+
+      const CLINICAL_CASES = [
+        {
+          id: 1,
+          specimenId: "SP-2612-0104",
+          severityClass: "severity-moderate",
+          severityLabel: "ระดับความเร่งด่วน: ปานกลาง–เฝ้าระวัง (Thrombocytopenia)",
+          title: "เคสที่ 1: ไข้สูง ปวดกระบอกตา และจุดเลือดออกใต้ผิวหนัง (Petechiae)",
+          patientMeta: "ผู้ป่วยหญิง อายุ 19 ปี • ห้องฉุกเฉิน (ER) • 00:20 น.",
+          symptoms:
+            "มีไข้สูงมา 3 วัน ปวดกระบอกตา คลื่นไส้เล็กน้อย และพบจุดแดงอมม่วงขนาดเล็กคล้ายจุดเลือดออกใต้ผิวหนังบริเวณแขนทั้งสองข้าง",
+          visualType: "dengue_petechiae",
+          hotspots: [
+            { id: "h1a", label: "จุดเลือดออกใต้ผิวหนัง (Petechiae)", detail: "พบจุดแดงขนาดเล็กที่ไม่จางเมื่อกด สัมพันธ์กับการเฝ้าระวังเกล็ดเลือดต่ำและการตรวจสเมียร์ยืนยัน" },
+            { id: "h1b", label: "ใบหน้าแดงและไข้สูง", detail: "ควรตรวจ CBC ร่วมกับ Platelet & Smear เพื่อประเมินเม็ดเลือดและเกล็ดเลือดอย่างแม่นยำ" }
+          ],
+          recommendedTests: ["CBC", "PLT_SMEAR"],
+          labResultsByTest: {
+            CBC: [
+              { abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "3.2 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-low", statusText: "ต่ำ" },
+              { abbr: "Hct", meaning: "ความเข้มข้นเลือด (Hematocrit)", value: "44.8 %", ref: "36.0–46.0 %", statusClass: "val-normal", statusText: "ปกติ" }
+            ],
+            PLT_SMEAR: [
+              { abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "42 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-critical", statusText: "ต่ำวิกฤต" },
+              { abbr: "Smear", meaning: "สเมียร์เลือด (Peripheral Blood Smear)", value: "Confirmed Low, No Clump", ref: "Adequate Platelets", statusClass: "val-high", statusText: "ยืนยันต่ำจริง" }
+            ],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Clear, WBC 0–2 /HPF", ref: "Clear, WBC 0–5 /HPF", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "91 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "0.8 mg/dL", ref: "0.6–1.2 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.0 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.4 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "34 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "29 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ยืนยันสเมียร์เลือดว่าไม่พบการเกาะกลุ่มหลอกของเกล็ดเลือด แล้วรีบแจ้งค่าเกล็ดเลือดต่ำวิกฤต (42 ×10³/µL) ให้แพทย์ผู้ดูแลทราบพร้อมติดตาม CBC/Hct ตามแนวทาง",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ การตรวจสเมียร์ยืนยันว่าเกล็ดเลือดต่ำจริง (42 ×10³/µL) ร่วมกับจุดเลือดออกใต้ผิวหนัง ควรรีบแจ้งแพทย์และติดตาม CBC/Hct อย่างใกล้ชิด"
+            },
+            {
+              text: "เก็บสิ่งส่งตรวจไว้รอรายงานผลรวมกับใบตรวจตอนเช้าพร้อมกัน เพื่อลดการโทรศัพท์แจ้งแพทย์ในช่วงเวรดึกที่ผู้ป่วยยังไม่ช็อก",
+              correct: false,
+              explanation:
+                "ยังไม่เหมาะสมครับ ค่าเกล็ดเลือดต่ำวิกฤตควรรายงานแพทย์ให้ทราบทันทีโดยไม่รอจนถึงเช้า"
+            },
+            {
+              text: "รายงานว่าผลตรวจปกติดีเนื่องจากค่า Hct ยังอยู่ในเกณฑ์อ้างอิง และไม่จำเป็นต้องระบุผลเกล็ดเลือดหรือสเมียร์",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ต้องรายงานผลเกล็ดเลือดต่ำและผลการยืนยันตามความเป็นจริง"
+            },
+            {
+              text: "ส่งต่อตัวอย่างเลือดไปตรวจซ้ำที่แผนกอื่นโดยไม่บันทึกผลในระบบ LIS ชั่วคราวจนกว่าจะเปลี่ยนเวรเช้า",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ควรทวนสอบและรายงานผลตามระบบคุณภาพและแจ้งแพทย์ทันที"
+            }
+          ]
+        },
+        {
+          id: 2,
+          specimenId: "SP-2612-0118",
+          severityClass: "severity-moderate",
+          severityLabel: "ระดับความเร่งด่วน: ปานกลาง (Severe Anemia / Pallor)",
+          title: "เคสที่ 2: อ่อนเพลีย หน้ามืด และซีดจางชัดเจน (Severe Anemia)",
+          patientMeta: "ผู้ป่วยหญิง อายุ 27 ปี • แผนกอายุรกรรมเวรดึก • 01:05 น.",
+          symptoms:
+            "อ่อนเพลียเรื้อรัง หน้ามืดง่ายเมื่อลุกยืน และเหนื่อยหอบเมื่อเดินขึ้นบันได สังเกตเห็นใบหน้า เยื่อบุตา และริมฝีปากซีดจางกว่าปกติอย่างชัดเจน",
+          visualType: "severe_anemia",
+          hotspots: [
+            { id: "h2a", label: "ใบหน้าและเยื่อบุตาซีดจาง", detail: "สีซีดจางสัมพันธ์กับการลดลงของฮีโมโกลบิน ควรตรวจ CBC เพื่อประเมินภาวะโลหิตจาง" },
+            { id: "h2b", label: "แถบเปรียบเทียบสีความซีด", detail: "ค่า Hb ที่ต่ำทำให้การลำเลียงออกซิเจนลดลง เกิดอาการอ่อนเพลียและหน้ามืด" }
+          ],
+          recommendedTests: ["CBC", "PLT_SMEAR"],
+          labResultsByTest: {
+            CBC: [
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "6.8 g/dL", ref: "12.0–16.0 g/dL", statusClass: "val-critical", statusText: "ต่ำวิกฤต" },
+              { abbr: "Hct", meaning: "ความเข้มข้นเลือด (Hematocrit)", value: "21.4 %", ref: "36.0–46.0 %", statusClass: "val-critical", statusText: "ต่ำมาก" },
+              { abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "6.5 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }
+            ],
+            PLT_SMEAR: [
+              { abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "255 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" },
+              { abbr: "Smear", meaning: "สเมียร์เลือด (Peripheral Blood Smear)", value: "Hypochromia, Microcytosis", ref: "Normochromic Normocytic", statusClass: "val-low", statusText: "เม็ดเลือดแดงติดสีจาง/เล็ก" }
+            ],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Clear, Negative", ref: "Clear, Negative", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "86 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "0.8 mg/dL", ref: "0.6–1.2 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.1 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.0", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.7 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "21 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "26 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล CBC และสเมียร์เลือดที่พบ Hb 6.8 g/dL (ต่ำวิกฤต) แล้วรีบแจ้งแพทย์ผู้ดูแลทันทีเพื่อประเมินอาการและวางแผนการรักษาภาวะซีด",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ Hb 6.8 g/dL อยู่ในระดับต่ำวิกฤต ควรทวนสอบผลและแจ้งแพทย์ทันทีเพื่อประเมินผู้ป่วยและวางแผนการดูแลที่เหมาะสม"
+            },
+            {
+              text: "ปรับเพิ่มค่า Hb ในระบบให้ใกล้เคียงค่าปกติเล็กน้อยเพื่อป้องกันไม่ให้ผู้ป่วยกังวลเกินไปก่อนพบแพทย์ในตอนสาย",
+              correct: false,
+              explanation:
+                "ผิดหลักจรรยาบรรณวิชาชีพครับ ห้ามแก้ไขหรือบิดเบือนผลตรวจทางห้องปฏิบัติการโดยเด็ดขาด"
+            },
+            {
+              text: "แนะนำให้ผู้ป่วยดื่มน้ำเปล่ามากๆ แล้วรอตรวจซ้ำในอีก 2 สัปดาห์โดยไม่ต้องแจ้งผลเลือดที่ตรวจได้ในคืนนี้",
+              correct: false,
+              explanation:
+                "ยังไม่เหมาะสมครับ ค่า Hb 6.8 g/dL ควรรายงานแพทย์ให้ทราบทันที"
+            },
+            {
+              text: "จัดเก็บตัวอย่างเลือดไว้ในชั้นวางรอตรวจพร้อมกับใบตรวจทั่วไปโดยไม่แจ้งความผิดปกติของค่าฮีโมโกลบิน",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ค่าวิกฤตต้องทวนสอบและรายงานทันทีตามมาตรฐาน"
+            }
+          ]
+        },
+        {
+          id: 3,
+          specimenId: "SP-2612-0142",
+          severityClass: "severity-high",
+          severityLabel: "ระดับความเร่งด่วน: สูง (Pyelonephritis / UTI)",
+          title: "เคสที่ 3: ปวดบั้นเอว ไข้สูงหนาวสั่น และปัสสาวะขุ่น (Pyelonephritis)",
+          patientMeta: "ผู้ป่วยชาย อายุ 34 ปี • ห้องฉุกเฉิน (ER) • 02:15 น.",
+          symptoms:
+            "ปัสสาวะแสบขัดมา 2 วัน คืนนี้มีไข้สูง หนาวสั่น ปวดตื้อบริเวณบั้นเอวด้านขวา และปัสสาวะมีลักษณะขุ่นเข้มผิดปกติ",
+          visualType: "pyelonephritis_flank",
+          hotspots: [
+            { id: "h3a", label: "ปวดบั้นเอวข้างขวาและไข้หนาวสั่น", detail: "อาการปวดบั้นเอวร่วมกับไข้และหนาวสั่น ควรตรวจ CBC, UA และ Creatinine & BUN" },
+            { id: "h3b", label: "ตัวอย่างปัสสาวะขุ่นเข้ม", detail: "ปัสสาวะขุ่นสัมพันธ์กับการตรวจตะกอนเม็ดเลือดขาวและการประเมินการติดเชื้อทางเดินปัสสาวะ" }
+          ],
+          recommendedTests: ["CBC", "UA", "RENAL_PANEL"],
+          labResultsByTest: {
+            CBC: [
+              { abbr: "WBC", meaning: "เม็ดเลือดขาวในเลือด (White Blood Cell)", value: "16.8 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-high", statusText: "สูง" },
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "14.2 g/dL", ref: "13.5–17.5 g/dL", statusClass: "val-normal", statusText: "ปกติ" }
+            ],
+            UA: [
+              { abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "WBC 35–50 /HPF, Turbidity 3+", ref: "WBC 0–5 /HPF, Clear", statusClass: "val-high", statusText: "ผิดปกติสูง" }
+            ],
+            RENAL_PANEL: [
+              { abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.4 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" },
+              { abbr: "BUN", meaning: "ยูเรียไนโตรเจนในเลือด (Blood Urea Nitrogen)", value: "24 mg/dL", ref: "7–20 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" }
+            ],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "240 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "97 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.3 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.6 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "27 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "31 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ตรวจสอบความครบถ้วนของผล CBC, UA และ Creatinine/BUN แล้วรีบส่งผลเข้าระบบพร้อมแจ้งแพทย์ผู้ดูแลเพื่อประเมินการติดเชื้อและการทำงานของไต",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ WBC สูงร่วมกับเม็ดเลือดขาวในปัสสาวะจำนวนมากและค่าไตที่เริ่มสูงขึ้น ควรรีบรายงานแพทย์เพื่อประเมินการรักษาอย่างทันท่วงที"
+            },
+            {
+              text: "ลบทิ้งผลตรวจปัสสาวะ (UA) แล้วส่งเฉพาะผลเลือดไปก่อน เพราะอาการปวดบั้นเอวไม่เกี่ยวข้องกับการตรวจปัสสาวะ",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ผล UA สัมพันธ์โดยตรงกับปัสสาวะขุ่น ปวดบั้นเอว และอาการทางเดินปัสสาวะ"
+            },
+            {
+              text: "รอให้ครบ 24 ชั่วโมงแล้วค่อยนำผลตรวจปัสสาวะและผลเลือดมาเทียบกันทีเดียว เพื่อประหยัดเวลาบันทึกข้อมูล",
+              correct: false,
+              explanation:
+                "ล่าช้าเกินไปครับ ผู้ป่วยมีไข้สูง หนาวสั่น และค่าการอักเสบสูง ควรรายงานผลโดยเร็ว"
+            },
+            {
+              text: "บันทึกผลว่าปัสสาวะปกติเนื่องจากสีเหลืองเข้มใกล้เคียงสีปกติ โดยไม่ต้องตรวจตะกอนเม็ดเลือดขาว",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ การตรวจตะกอนปัสสาวะและค่าอักเสบต้องรายงานตามผลการตรวจจริง"
+            }
+          ]
+        },
+        {
+          id: 4,
+          specimenId: "SP-2612-0189",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (DKA / Hyperglycemia)",
+          title: "เคสที่ 4: หอบลึก ซึมสับสน และระดับน้ำตาลสูงจัด (DKA Watch)",
+          patientMeta: "ผู้ป่วยชาย อายุ 46 ปี • ห้องฉุกเฉินวิกฤต (ER STAT) • 03:30 น.",
+          symptoms:
+            "หายใจหอบลึก กระหายน้ำจัด ปัสสาวะบ่อย และเริ่มซึมสับสนพูดไม่รู้เรื่องใน 3 ชั่วโมงที่ผ่านมา มีประวัติหยุดฉีดยาตามนัดเองหลายวัน",
+          visualType: "dka_kussmaul",
+          hotspots: [
+            { id: "h4a", label: "หายใจหอบลึกและซึมสับสน", detail: "ควรตรวจ FBS/Glucose, UA (ดู Ketone), Electrolytes และ Blood Gas/Lactate เพื่อประเมินภาวะฉุกเฉินทางเมตาบอลิซึม" },
+            { id: "h4b", label: "เครื่องวัดน้ำตาลสูงวิกฤต", detail: "น้ำตาลในเลือดสูงจัดร่วมกับคีโตนในปัสสาวะต้องทวนสอบและแจ้งแพทย์ทันที" }
+          ],
+          recommendedTests: ["GLUCOSE_HBA1C", "UA", "GAS_LACTATE"],
+          labResultsByTest: {
+            GLUCOSE_HBA1C: [
+              { abbr: "FBS / Glucose", meaning: "ระดับน้ำตาลในเลือด (Blood Glucose)", value: "475 mg/dL", ref: "70–99 mg/dL", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "HbA1c", meaning: "ฮีโมโกลบินเอวันซี (Glycated Hemoglobin)", value: "10.8 %", ref: "4.0–5.6 %", statusClass: "val-high", statusText: "สูงมาก" }
+            ],
+            UA: [
+              { abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Glucose 4+, Ketone 3+", ref: "Negative", statusClass: "val-critical", statusText: "คีโตนสูงมาก" }
+            ],
+            GAS_LACTATE: [
+              { abbr: "pH / HCO3-", meaning: "กรด-ด่างและไบคาร์บอเนต (Blood Gas)", value: "pH 7.24 / HCO3- 12", ref: "pH 7.35–7.45", statusClass: "val-critical", statusText: "ภาวะเลือดเป็นกรด" },
+              { abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "2.3 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-high", statusText: "สูงเล็กน้อย" }
+            ],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "2.0 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-high", statusText: "สูง" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.9 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            CBC: [{ abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "12.4 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-high", statusText: "สูงเล็กน้อย" }],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "275 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "25 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "34 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผลน้ำตาลสูงวิกฤต (475 mg/dL), Ketone 3+ และค่ากรด-ด่าง/Lactate ทันที พร้อมแจ้งแพทย์เวรฉุกเฉินแบบเร่งด่วนและบันทึกเวลาตามระบบค่าวิกฤต",
+              correct: true,
+              explanation:
+                "ยอดเยี่ยมครับ น้ำตาลสูงวิกฤตร่วมกับ Ketone 3+ และค่ากรด-ด่างที่ผิดปกติ ต้องทวนสอบและแจ้งแพทย์ทันทีพร้อมบันทึกเวลาอย่างชัดเจน"
+            },
+            {
+              text: "แจ้งผู้ป่วยและญาติให้กลับบ้านไปรับประทานอาหารเช้าตามปกติก่อน แล้วค่อยกลับมาเจาะเลือดซ้ำในวันถัดไป",
+              correct: false,
+              explanation:
+                "อันตรายมากครับ ผู้ป่วยมีอาการซึมสับสน หอบลึก และค่าวิกฤต ต้องได้รับการดูแลฉุกเฉินทันที"
+            },
+            {
+              text: "เจือจางตัวอย่างเลือดซ้ำโดยไม่แจ้งเหตุผลในระบบ และชะลอการรายงานผลออกไปจนกว่าจะพ้นช่วงเวรดึก",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ค่าวิกฤตต้องดำเนินการตามขั้นตอนมาตรฐานและแจ้งแพทย์ทันที"
+            },
+            {
+              text: "รายงานเฉพาะผลน้ำตาลในเลือดเพียงอย่างเดียวและไม่จำเป็นต้องระบุผลคีโตนหรือค่ากรด-ด่าง",
+              correct: false,
+              explanation:
+                "ไม่ครบถ้วนครับ คีโตนและค่ากรด-ด่างช่วยสะท้อนภาวะเมตาบอลิซึมที่สำคัญ"
+            }
+          ]
+        },
+        {
+          id: 5,
+          specimenId: "SP-2612-0214",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤตสูงสุด (Acute Hemorrhage & Coagulopathy)",
+          title: "เคสที่ 5: ซีดเฉียบพลัน จ้ำเลือดขนาดใหญ่ และเลือดออกไม่หยุด (Hemorrhage)",
+          patientMeta: "ผู้ป่วยชาย อายุ 52 ปี • ห้องฉุกเฉินวิกฤต (Trauma STAT) • 04:40 น.",
+          symptoms:
+            "ประสบอุบัติเหตุกระแทกแรง มีรอยจ้ำเลือดขนาดใหญ่ (Ecchymosis) และเลือดออกไม่หยุด ผู้ป่วยซีดจัด ชีพจรเต้นเร็ว จอมอนิเตอร์สัญญาณชีพแจ้งเตือน",
+          visualType: "hemorrhage_ecchymosis",
+          hotspots: [
+            { id: "h5a", label: "จอมอนิเตอร์สัญญาณชีพวิกฤต", detail: "สัญญาณชีพวิกฤตจากการเสียเลือดเฉียบพลัน ต้องตรวจ CBC, Platelet & Smear และ PT/INR & aPTT เร่งด่วน" },
+            { id: "h5b", label: "รอยจ้ำเลือดขนาดใหญ่ (Ecchymosis)", detail: "เฝ้าระวังภาวะเสียเลือด เกล็ดเลือดต่ำ และค่าการแข็งตัวของเลือดที่ผิดปกติ" }
+          ],
+          recommendedTests: ["CBC", "PLT_SMEAR", "COAG_PANEL"],
+          labResultsByTest: {
+            CBC: [
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "5.4 g/dL", ref: "12.0–16.0 g/dL", statusClass: "val-critical", statusText: "วิกฤตต่ำมาก" },
+              { abbr: "Hct", meaning: "ความเข้มข้นเลือด (Hematocrit)", value: "16.8 %", ref: "36.0–46.0 %", statusClass: "val-critical", statusText: "วิกฤตต่ำมาก" }
+            ],
+            PLT_SMEAR: [
+              { abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "24 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-critical", statusText: "วิกฤตต่ำมาก" },
+              { abbr: "Smear", meaning: "สเมียร์เลือด (Peripheral Blood Smear)", value: "Marked Thrombocytopenia", ref: "Adequate Platelets", statusClass: "val-critical", statusText: "เกล็ดเลือดต่ำมาก" }
+            ],
+            COAG_PANEL: [
+              { abbr: "PT / INR", meaning: "เวลาการแข็งตัวของเลือด (PT / INR)", value: "24.8 sec / INR 2.4", ref: "INR 0.8–1.2", statusClass: "val-critical", statusText: "ยืดยาวผิดปกติ" },
+              { abbr: "aPTT", meaning: "ระยะเวลาการแข็งตัวของเลือด (aPTT)", value: "56.0 sec", ref: "25.0–38.0 sec", statusClass: "val-high", statusText: "สูงกว่าเกณฑ์" }
+            ],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "4.9 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-critical", statusText: "สูงวิกฤต" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.6 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-high", statusText: "สูง" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "118 mg/dL", ref: "70–99 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" }],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Blood 2+", ref: "Negative", statusClass: "val-high", statusText: "ตรวจพบเลือด" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.5 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "42 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "30 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบสิ่งส่งตรวจและผลวิกฤต (Hb 5.4 g/dL, Platelet 24 ×10³/µL, INR 2.4) ทันที พร้อมโทรศัพท์แจ้งแพทย์ฉุกเฉินแบบเร่งด่วนสูงสุดและประสานงานตามขั้นตอนฉุกเฉิน",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ เคสฉุกเฉินที่ค่าฮีโมโกลบิน เกล็ดเลือด และการแข็งตัวของเลือดผิดปกติ ต้องทวนสอบและแจ้งแพทย์ทันทีอย่างชัดเจนและตรวจสอบได้"
+            },
+            {
+              text: "พักเคสนี้ไว้ก่อนเพื่อไปตรวจเคสที่อาการนิ่งกว่า แล้วค่อยกลับมาตรวจสอบผลเลือดเมื่อมีเวลาว่างช่วงใกล้หมดเวร",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ เคสวิกฤตฉุกเฉินต้องให้ความสำคัญและรายงานผลทันที"
+            },
+            {
+              text: "ส่งผลเฉพาะค่าเกล็ดเลือดโดยไม่แจ้งค่า Hb หรือ PT/INR เพื่อไม่ให้ข้อมูลในรายงานดูซับซ้อนเกินไป",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ควรรายงานผลวิกฤตครบถ้วนชัดเจนเพื่อประกอบการตัดสินใจของทีมแพทย์"
+            },
+            {
+              text: "รอผลตรวจซ้ำในวันถัดไปก่อนจึงค่อยแจ้งค่าที่ต่ำหรือสูงผิดปกติในระบบรายงานผลฉุกเฉิน",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ภาวะวิกฤตต้องรายงานและสื่อสารทันทีตามระบบแจ้งเตือนค่าวิกฤต"
+            }
+          ]
+        },
+        {
+          id: 6,
+          specimenId: "SP-2612-0251",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (Severe Hyperkalemia / Cardiac)",
+          title: "เคสที่ 6: ใจสั่นจังหวะผิดปกติ อ่อนแรง และปัสสาวะออกน้อยมาก (Hyperkalemia)",
+          patientMeta: "ผู้ป่วยชาย อายุ 58 ปี • แผนกฉุกเฉิน/ไตเทียม • 02:55 น.",
+          symptoms:
+            "ปัสสาวะออกน้อยมากมา 2 วัน รู้สึกใจสั่นคล้ายหัวใจเต้นสะดุด แขนขาอ่อนแรง และมีประวัติโรคไตเรื้อรังที่ขาดการฟอกไตตามนัด มอนิเตอร์คลื่นหัวใจแจ้งเตือน",
+          visualType: "hyperkalemia_ecg",
+          hotspots: [
+            { id: "h6a", label: "คลื่นไฟฟ้าหัวใจและอาการใจสั่น", detail: "ควรตรวจ Electrolytes (K+/Na+) และ Creatinine & BUN เร่งด่วนเพื่อประเมินระดับโพแทสเซียมและการทำงานของไต" },
+            { id: "h6b", label: "ปัสสาวะออกน้อยและประวัติโรคไต", detail: "เฝ้าระวังการคั่งของของเสียและโพแทสเซียมสูงวิกฤต" }
+          ],
+          recommendedTests: ["ELECTROLYTES", "RENAL_PANEL"],
+          labResultsByTest: {
+            ELECTROLYTES: [
+              { abbr: "K+", meaning: "โพแทสเซียมในเลือด (Serum Potassium)", value: "6.7 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "Na+", meaning: "โซเดียมในเลือด (Serum Sodium)", value: "133 mmol/L", ref: "136–145 mmol/L", statusClass: "val-low", statusText: "ต่ำเล็กน้อย" }
+            ],
+            RENAL_PANEL: [
+              { abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "5.6 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "BUN", meaning: "ยูเรียไนโตรเจนในเลือด (Blood Urea Nitrogen)", value: "78 mg/dL", ref: "7–20 mg/dL", statusClass: "val-critical", statusText: "สูงมาก" }
+            ],
+            CBC: [{ abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "9.3 g/dL", ref: "13.5–17.5 g/dL", statusClass: "val-low", statusText: "ต่ำ" }],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "218 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "101 mg/dL", ref: "70–99 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" }],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Protein 2+, Low Volume", ref: "Negative", statusClass: "val-high", statusText: "ผิดปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.9 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "24 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "28 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ตรวจสอบว่าตัวอย่างเลือดไม่เกิด Hemolysis จากการเจาะ แล้วรีบแจ้งแพทย์ฉุกเฉินทันทีสำหรับค่า K+ 6.7 mmol/L และ Creatinine/BUN สูงวิกฤต",
+              correct: true,
+              explanation:
+                "ยอดเยี่ยมครับ K+ 6.7 mmol/L เป็นค่าวิกฤตที่กระทบต่อหัวใจได้ ควรทวนสอบว่าไม่มีภาวะเม็ดเลือดแตกเทียมและรายงานแพทย์ทันที"
+            },
+            {
+              text: "เก็บผล K+ และ Creatinine ไว้แจ้งพร้อมใบตรวจสุขภาพทั่วไปในช่วงเช้าเมื่อผู้ป่วยฟื้นตัว",
+              correct: false,
+              explanation:
+                "อันตรายครับ K+ สูงระดับวิกฤตต้องรายงานแพทย์ทันทีโดยไม่รอจนถึงเช้า"
+            },
+            {
+              text: "รายงานว่า K+ ปกติเนื่องจากโซเดียมต่ำกว่าเกณฑ์เพียงเล็กน้อย",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ K+ และ Na+ เป็นคนละพารามิเตอร์ ต้องรายงานตามค่าจริง"
+            },
+            {
+              text: "ปั่นซ้ำ 3 รอบโดยไม่บันทึกเหตุผลในระบบและไม่แจ้งแพทย์เวรจนกว่าจะหมดเวร",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ควรปฏิบัติตามขั้นตอนทวนสอบและแจ้งค่าวิกฤตทันที"
+            }
+          ]
+        },
+        {
+          id: 7,
+          specimenId: "SP-2612-0279",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (Sepsis / Bacteremia)",
+          title: "เคสที่ 7: ไข้สูงจัด หนาวสั่น และชีพจรเร็วในผู้สูงอายุ (Sepsis Watch)",
+          patientMeta: "ผู้ป่วยหญิง อายุ 71 ปี • หอผู้ป่วยในเวรดึก • 03:10 น.",
+          symptoms:
+            "มีไข้สูง 39.3°C หนาวสั่นตัวโยก ชีพจรเต้นเร็ว 120 ครั้ง/นาที หายใจเร็ว และซึมลงกว่าเดิมในช่วงคืน มีประวัติใส่สายสวนปัสสาวะ",
+          visualType: "sepsis_rigors",
+          hotspots: [
+            { id: "h7a", label: "ไข้สูง หนาวสั่น และอาการซึม", detail: "ควรตรวจ CBC, Blood Gas & Lactate และ UA เพื่อประเมินภาวะการติดเชื้อรุนแรงและกรดแลคติก" },
+            { id: "h7b", label: "ชีพจรเต้นเร็วและเฝ้าระวังระบบไหลเวียน", detail: "การประเมิน WBC และ Lactate ช่วยสนับสนุนการดูแลผู้ป่วยฉุกเฉิน" }
+          ],
+          recommendedTests: ["CBC", "GAS_LACTATE", "UA"],
+          labResultsByTest: {
+            CBC: [
+              { abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "22.4 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-critical", statusText: "สูงมาก" },
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "10.9 g/dL", ref: "12.0–16.0 g/dL", statusClass: "val-low", statusText: "ต่ำเล็กน้อย" }
+            ],
+            GAS_LACTATE: [
+              { abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "4.3 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "pH", meaning: "ความเป็นกรด-ด่างในเลือด (Blood pH)", value: "7.31", ref: "7.35–7.45", statusClass: "val-low", statusText: "ต่ำเล็กน้อย" }
+            ],
+            UA: [
+              { abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "WBC >100 /HPF, Bacteria 3+", ref: "WBC 0–5 /HPF", statusClass: "val-critical", statusText: "ผิดปกติมาก" }
+            ],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "96 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-low", statusText: "ต่ำ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.8 mg/dL", ref: "0.6–1.2 mg/dL", statusClass: "val-high", statusText: "สูง" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "148 mg/dL", ref: "70–99 mg/dL", statusClass: "val-high", statusText: "สูง" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.4 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.5", ref: "0.8–1.2", statusClass: "val-high", statusText: "สูงเล็กน้อย" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "38 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "32 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล WBC สูงมาก (22.4 ×10³/µL), Lactate 4.3 mmol/L และ UA แล้วรีบแจ้งแพทย์เวรทันทีเพื่อประเมินผู้ป่วยติดเชื้อรุนแรง",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ WBC สูงมากร่วมกับ Lactate สูงวิกฤตในผู้สูงอายุที่ไข้สูงและซึมลง ต้องรายงานแพทย์ทันทีอย่างเร่งด่วน"
+            },
+            {
+              text: "รอให้ผลเพาะเชื้อจากวันพรุ่งนี้เสร็จสมบูรณ์ก่อน จึงค่อยรายงานค่า WBC และ Lactate ในระบบ",
+              correct: false,
+              explanation:
+                "ช้าเกินไปครับ ผลตรวจเลือดและ Lactate ที่มีอยู่ควรรายงานแพทย์ทันทีเพื่อประกอบการดูแลผู้ป่วย"
+            },
+            {
+              text: "ตัดค่า Lactate ออกเพราะเห็นว่าผู้ป่วยยังหายใจได้เองโดยไม่ต้องใช้เครื่องช่วยหายใจ",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ Lactate เป็นตัวบ่งชี้สำคัญที่ควรรายงานตามจริง"
+            },
+            {
+              text: "บันทึกผลว่าปกติเนื่องจากอุณหภูมิร่างกายอาจคลาดเคลื่อนจากปรอทวัดไข้",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ต้องรายงานผลการตรวจทางห้องปฏิบัติการตามความเป็นจริง"
+            }
+          ]
+        },
+        {
+          id: 8,
+          specimenId: "SP-2612-0308",
+          severityClass: "severity-high",
+          severityLabel: "ระดับความเร่งด่วน: สูง (Acute Kidney Injury / Uremia)",
+          title: "เคสที่ 8: คลื่นไส้อาเจียน ปัสสาวะออกน้อย และค่าของเสียคั่ง (AKI / Uremia)",
+          patientMeta: "ผู้ป่วยชาย อายุ 63 ปี • แผนกอายุรกรรมเวรดึก • 03:25 น.",
+          symptoms:
+            "เบื่ออาหาร คลื่นไส้อาเจียนซ้ำๆ ปัสสาวะออกน้อยลงมากใน 48 ชั่วโมง และมีอาการบวมเล็กน้อยที่หลังเท้าหลังรับประทานยาแก้ปวดต่อเนื่อง",
+          visualType: "aki_uremia",
+          hotspots: [
+            { id: "h8a", label: "ปัสสาวะออกน้อยและอาการบวม", detail: "ควรตรวจ Creatinine & BUN และ Electrolytes เพื่อประเมินการทำงานของไตและสมดุลเกลือแร่" },
+            { id: "h8b", label: "คลื่นไส้อาเจียนจากภาวะของเสียคั่ง", detail: "การตรวจค่าไตช่วยสนับสนุนการประเมินภาวะไตทำงานลดลงอย่างรวดเร็ว" }
+          ],
+          recommendedTests: ["RENAL_PANEL", "ELECTROLYTES"],
+          labResultsByTest: {
+            RENAL_PANEL: [
+              { abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "4.2 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "BUN", meaning: "ยูเรียไนโตรเจนในเลือด (Blood Urea Nitrogen)", value: "68 mg/dL", ref: "7–20 mg/dL", statusClass: "val-critical", statusText: "สูงมาก" }
+            ],
+            ELECTROLYTES: [
+              { abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "5.7 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-high", statusText: "สูง" },
+              { abbr: "Na+", meaning: "โซเดียม (Sodium)", value: "134 mmol/L", ref: "136–145 mmol/L", statusClass: "val-low", statusText: "ต่ำเล็กน้อย" }
+            ],
+            CBC: [{ abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "11.2 g/dL", ref: "13.5–17.5 g/dL", statusClass: "val-low", statusText: "ต่ำ" }],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "230 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Protein 2+, Granular Cast", ref: "Negative", statusClass: "val-high", statusText: "ผิดปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "95 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.7 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "23 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "27 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล Creatinine (4.2 mg/dL), BUN (68 mg/dL) และ K+ (5.7 mmol/L) แล้วรีบแจ้งแพทย์ผู้ดูแลทันทีเพื่อประเมินภาวะไตทำงานลดลงและสมดุลเกลือแร่",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ ค่าไตและของเสียคั่งสูงมากร่วมกับโพแทสเซียมสูง ควรทวนสอบและรายงานแพทย์ทันทีเพื่อการดูแลที่เหมาะสม"
+            },
+            {
+              text: "เก็บผลตรวจไตไว้รายงานพร้อมใบตรวจประจำเดือนในสัปดาห์หน้าเพื่อความสะดวก",
+              correct: false,
+              explanation:
+                "ล่าช้าเกินไปครับ ควรรายงานผลที่ผิดปกติสูงทันทีตามแนวทาง"
+            },
+            {
+              text: "รายงานว่าผลปกติเพราะระดับน้ำตาลในเลือดอยู่ที่ 95 mg/dL",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ต้องพิจารณาและรายงานค่าไตและอิเล็กโทรไลต์ที่ผิดปกติตามจริง"
+            },
+            {
+              text: "ลดค่า Creatinine ลงในระบบชั่วคราวเพื่อให้ดูไม่น่ากังวลเกินไปก่อนพบแพทย์",
+              correct: false,
+              explanation:
+                "ผิดหลักจรรยาบรรณวิชาชีพครับ ห้ามแก้ไขค่าผลตรวจเด็ดขาด"
+            }
+          ]
+        },
+        {
+          id: 9,
+          specimenId: "SP-2612-0342",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (Acute Hemolysis & Jaundice)",
+          title: "เคสที่ 9: ตัวเหลือง ตาเหลือง และปัสสาวะสีเข้มหลังซีดเร็ว (Hemolysis)",
+          patientMeta: "ผู้ป่วยหญิง อายุ 29 ปี • แผนกฉุกเฉิน (ER) • 03:50 น.",
+          symptoms:
+            "เริ่มมีอาการอ่อนเพลียมาก ตาเหลือง ตัวเหลือง และปัสสาวะมีสีแดงเข้มคล้ายสีน้ำชาภายใน 2 วัน หลังมีไข้และรับประทานยาบางชนิด",
+          visualType: "hemolysis_jaundice",
+          hotspots: [
+            { id: "h9a", label: "ตาเหลืองและตัวเหลือง (Jaundice)", detail: "ควรตรวจ Bilirubin & LFT ร่วมกับ CBC และ UA เพื่อประเมินบิลิรูบิน ภาวะซีด และปัสสาวะ" },
+            { id: "h9b", label: "ปัสสาวะสีเข้มและภาวะเม็ดเลือดแตก", detail: "การตรวจร่วมกันช่วยประเมินภาวะเม็ดเลือดแดงแตกและบิลิรูบินในเลือด/ปัสสาวะ" }
+          ],
+          recommendedTests: ["LFT_BILIRUBIN", "CBC", "UA"],
+          labResultsByTest: {
+            LFT_BILIRUBIN: [
+              { abbr: "Bilirubin (Total)", meaning: "บิลิรูบินรวม (Total Bilirubin)", value: "6.4 mg/dL", ref: "0.2–1.2 mg/dL", statusClass: "val-critical", statusText: "สูงมาก" },
+              { abbr: "AST / ALT", meaning: "เอนไซม์ตับ (AST / ALT)", value: "58 / 36 U/L", ref: "7–45 U/L", statusClass: "val-high", statusText: "สูงเล็กน้อย" }
+            ],
+            CBC: [
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "6.6 g/dL", ref: "12.0–16.0 g/dL", statusClass: "val-critical", statusText: "ต่ำวิกฤต" },
+              { abbr: "Hct", meaning: "ความเข้มข้นเลือด (Hematocrit)", value: "20.1 %", ref: "36.0–46.0 %", statusClass: "val-critical", statusText: "ต่ำมาก" }
+            ],
+            UA: [
+              { abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Blood 3+, Bilirubin 2+, Dark", ref: "Negative", statusClass: "val-critical", statusText: "ผิดปกติมาก" }
+            ],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "248 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.1 mg/dL", ref: "0.6–1.2 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "90 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.6 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "1.8 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "25 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล Bilirubin สูงมาก (6.4 mg/dL), Hb ต่ำวิกฤต (6.6 g/dL) และผล UA แล้วรีบแจ้งแพทย์ผู้ดูแลทันทีเพื่อประเมินภาวะฉุกเฉิน",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ บิลิรูบินสูงมากร่วมกับ Hb ต่ำวิกฤตและปัสสาวะผิดปกติ ต้องทวนสอบและแจ้งแพทย์ทันทีเพื่อการดูแลที่เหมาะสม"
+            },
+            {
+              text: "รายงานว่าผลปกติดีเนื่องจากค่า Creatinine ยังอยู่ที่ 1.1 mg/dL",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ค่าไตปกติไม่ได้แปลว่าค่า Hb และ Bilirubin ปกติ"
+            },
+            {
+              text: "เก็บสิ่งส่งตรวจไว้รอรายงานตอนเช้าโดยไม่แจ้งความผิดปกติในช่วงเวรดึก",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ค่า Hb และ Bilirubin ที่ผิดปกติชัดเจนควรรายงานทันที"
+            },
+            {
+              text: "ลบทิ้งผลปัสสาวะสีเข้มเพราะคิดว่าเป็นเพียงการดื่มน้ำน้อย",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ต้องรายงานผลการตรวจจริงตามมาตรฐานวิชาชีพ"
+            }
+          ]
+        },
+        {
+          id: 10,
+          specimenId: "SP-2612-0386",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (Hepatic Failure / Encephalopathy)",
+          title: "เคสที่ 10: ตัวเหลืองจัด ซึมสับสน และเลือดออกง่ายจากตับบกพร่อง (Hepatic)",
+          patientMeta: "ผู้ป่วยชาย อายุ 54 ปี • หอผู้ป่วยอายุรกรรม • 04:05 น.",
+          symptoms:
+            "มีประวัติโรคตับเรื้อรัง คืนนี้มีอาการซึมสับสน พูดไม่ชัด ตาเหลืองตัวเหลืองชัดเจน และมีเลือดออกซึมตามไรฟันและจุดเจาะเลือด",
+          visualType: "hepatic_encephalopathy",
+          hotspots: [
+            { id: "h10a", label: "อาการซึมสับสนและตัวเหลือง", detail: "ควรตรวจ Bilirubin & LFT, PT/INR & aPTT และ Blood Gas & Lactate เพื่อประเมินการทำงานของตับและการแข็งตัวของเลือด" },
+            { id: "h10b", label: "เลือดออกซึมง่าย", detail: "การตรวจ PT/INR ช่วยประเมินภาวะการแข็งตัวของเลือดในผู้ป่วยโรคตับ" }
+          ],
+          recommendedTests: ["LFT_BILIRUBIN", "COAG_PANEL", "GAS_LACTATE"],
+          labResultsByTest: {
+            LFT_BILIRUBIN: [
+              { abbr: "Bilirubin (Total)", meaning: "บิลิรูบินรวม (Total Bilirubin)", value: "9.8 mg/dL", ref: "0.2–1.2 mg/dL", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "AST / ALT", meaning: "เอนไซม์ตับ (AST / ALT)", value: "215 / 148 U/L", ref: "7–45 U/L", statusClass: "val-high", statusText: "สูงมาก" }
+            ],
+            COAG_PANEL: [
+              { abbr: "PT / INR", meaning: "เวลาการแข็งตัวของเลือด (PT / INR)", value: "29.4 sec / INR 2.9", ref: "INR 0.8–1.2", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "aPTT", meaning: "ระยะเวลาการแข็งตัวของเลือด (aPTT)", value: "52.0 sec", ref: "25.0–38.0 sec", statusClass: "val-high", statusText: "สูงกว่าเกณฑ์" }
+            ],
+            GAS_LACTATE: [
+              { abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "3.4 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-critical", statusText: "สูง" }
+            ],
+            CBC: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "78 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-low", statusText: "ต่ำ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.3 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "76 mg/dL", ref: "70–99 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Bilirubin 3+", ref: "Negative", statusClass: "val-high", statusText: "พบมาก" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "3.9 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "28 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล Bilirubin สูงมาก, INR 2.9 และ Lactate แล้วรีบแจ้งแพทย์ผู้ดูแลทันทีเพื่อประเมินภาวะการทำงานของตับและความเสี่ยงเลือดออก",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ บิลิรูบินสูงมากร่วมกับ INR สูงและอาการซึมสับสนเลือดออกง่าย ควรทวนสอบและแจ้งแพทย์ทันทีตามขั้นตอน"
+            },
+            {
+              text: "รอให้ผู้ป่วยตื่นเต็มที่ก่อนแล้วค่อยรายงานผลเลือดในอีก 8 ชั่วโมงข้างหน้า",
+              correct: false,
+              explanation:
+                "ช้าเกินไปครับ ผู้ป่วยมีอาการซึมสับสนและผลตรวจผิดปกติชัดเจน ควรแจ้งแพทย์ทันที"
+            },
+            {
+              text: "ปรับลดค่า INR ในระบบเพื่อให้ดูเหมือนการแข็งตัวของเลือดปกติ",
+              correct: false,
+              explanation:
+                "ผิดหลักจรรยาบรรณวิชาชีพครับ ห้ามแก้ไขค่าผลตรวจเด็ดขาด"
+            },
+            {
+              text: "รายงานเฉพาะค่าโซเดียมและโพแทสเซียมโดยไม่แจ้งผลบิลิรูบินและ INR",
+              correct: false,
+              explanation:
+                "ไม่ครบถ้วนครับ ต้องรายงานค่าที่ผิดปกติอย่างชัดเจน"
+            }
+          ]
+        },
+        {
+          id: 11,
+          specimenId: "SP-2612-0419",
+          severityClass: "severity-critical",
+          severityLabel: "ระดับความเร่งด่วน: วิกฤต (Hypoxia / CO & Acid-Base Watch)",
+          title: "เคสที่ 11: ปวดศีรษะ เวียนศีรษะ และหายใจขัดหลังอยู่ในห้องปิดเครื่องปั่นไฟ",
+          patientMeta: "ผู้ป่วยชาย อายุ 37 ปี • ห้องฉุกเฉินวิกฤต (ER STAT) • 04:20 น.",
+          symptoms:
+            "ปวดศีรษะรุนแรง คลื่นไส้ เวียนศีรษะ และหายใจขัดหลังทำงานใกล้เครื่องยนต์/เครื่องปั่นไฟในพื้นที่อับอากาศ มีอาการอ่อนแรงและสับสนเล็กน้อย",
+          visualType: "hypoxia_gas",
+          hotspots: [
+            { id: "h11a", label: "หายใจขัดและปวดศีรษะในพื้นที่อับอากาศ", detail: "ควรตรวจ Blood Gas & Lactate และ CBC เร่งด่วนเพื่อประเมินสมดุลกรด-ด่าง ออกซิเจน และกรดแลคติก" },
+            { id: "h11b", label: "อาการสับสนและอ่อนแรง", detail: "เฝ้าระวังภาวะเนื้อเยื่อขาดออกซิเจนและการเปลี่ยนแปลงของค่า Lactate/Blood Gas" }
+          ],
+          recommendedTests: ["GAS_LACTATE", "CBC"],
+          labResultsByTest: {
+            GAS_LACTATE: [
+              { abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "4.6 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-critical", statusText: "สูงวิกฤต" },
+              { abbr: "pH / pO2", meaning: "กรด-ด่างและออกซิเจนในเลือด (Blood Gas)", value: "pH 7.29 / pO2 68", ref: "pH 7.35–7.45", statusClass: "val-critical", statusText: "ผิดปกติ" }
+            ],
+            CBC: [
+              { abbr: "Hb", meaning: "ฮีโมโกลบิน (Hemoglobin)", value: "14.8 g/dL", ref: "13.5–17.5 g/dL", statusClass: "val-normal", statusText: "ปกติ" },
+              { abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "10.2 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }
+            ],
+            PLT_SMEAR: [{ abbr: "Platelet", meaning: "เกล็ดเลือด (Platelet Count)", value: "252 ×10³/µL", ref: "150–450 ×10³/µL", statusClass: "val-normal", statusText: "ปกติ" }],
+            RENAL_PANEL: [{ abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.0 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-normal", statusText: "ปกติ" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "106 mg/dL", ref: "70–99 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" }],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Clear, Negative", ref: "Negative", statusClass: "val-normal", statusText: "ปกติ" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "4.1 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.0", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "24 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            PANCREAS_ENZYME: [{ abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "29 U/L", ref: "13–60 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล Blood Gas และ Lactate (4.6 mmol/L) ทันที พร้อมรีบแจ้งแพทย์ฉุกเฉินเพื่อประเมินภาวะขาดออกซิเจนและให้การดูแลเร่งด่วน",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ Lactate สูงวิกฤตร่วมกับค่า Blood Gas ที่ผิดปกติในผู้ป่วยที่มีอาการหายใจขัดและปวดศีรษะหลังอยู่ในที่อับอากาศ ต้องรายงานแพทย์ทันที"
+            },
+            {
+              text: "รายงานว่าผลปกติเนื่องจากค่า Hb อยู่ที่ 14.8 g/dL",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ค่า Hb ปกติไม่ได้แปลว่า Blood Gas และ Lactate ปกติ"
+            },
+            {
+              text: "รอจนกว่าผู้ป่วยจะหายเวียนศีรษะเองจึงค่อยบันทึกและส่งผลตรวจ",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ผลตรวจฉุกเฉินควรรายงานทันทีตามขั้นตอน"
+            },
+            {
+              text: "เก็บสิ่งส่งตรวจไว้โดยไม่เปิดอ่านค่า Lactate จนกว่าจะหมดเวร",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ควรตรวจสอบและรายงานผลตามมาตรฐานวิชาชีพ"
+            }
+          ]
+        },
+        {
+          id: 12,
+          specimenId: "SP-2612-0452",
+          severityClass: "severity-high",
+          severityLabel: "ระดับความเร่งด่วน: สูง (Acute Pancreatitis & Dehydration)",
+          title: "เคสที่ 12: ปวดท้องรุนแรงทะลุหลัง อาเจียนซ้ำ และขาดน้ำรุนแรง (Pancreatitis)",
+          patientMeta: "ผู้ป่วยชาย อายุ 42 ปี • ห้องฉุกเฉิน (ER) • 04:45 น.",
+          symptoms:
+            "ปวดจุกเสียดรุนแรงบริเวณท้องส่วนบนร้าวไปกลางหลังหลังมื้ออาหารมัน มีคลื่นไส้อาเจียนหลายครั้งจนรับประทานน้ำไม่ได้ และมีอาการขาดน้ำชัดเจน",
+          visualType: "pancreatitis_dehydration",
+          hotspots: [
+            { id: "h12a", label: "ปวดท้องส่วนบนร้าวไปหลัง", detail: "ควรตรวจ Amylase & Lipase ร่วมกับ RENAL_PANEL (Creatinine & BUN) และ CBC" },
+            { id: "h12b", label: "อาเจียนซ้ำและภาวะขาดน้ำ", detail: "การอาเจียนต่อเนื่องทำให้เกิดภาวะขาดน้ำและอาจกระทบต่อค่าการทำงานของไต" }
+          ],
+          recommendedTests: ["PANCREAS_ENZYME", "RENAL_PANEL", "CBC"],
+          labResultsByTest: {
+            PANCREAS_ENZYME: [
+              { abbr: "Lipase", meaning: "เอนไซม์ตับอ่อน (Serum Lipase)", value: "685 U/L", ref: "13–60 U/L", statusClass: "val-critical", statusText: "สูงมาก" },
+              { abbr: "Amylase", meaning: "เอนไซม์อะไมเลส (Serum Amylase)", value: "510 U/L", ref: "28–100 U/L", statusClass: "val-critical", statusText: "สูงมาก" }
+            ],
+            RENAL_PANEL: [
+              { abbr: "Creatinine", meaning: "การทำงานของไต (Serum Creatinine)", value: "1.5 mg/dL", ref: "0.7–1.3 mg/dL", statusClass: "val-high", statusText: "สูงเล็กน้อย" },
+              { abbr: "BUN", meaning: "ยูเรียไนโตรเจนในเลือด (Blood Urea Nitrogen)", value: "29 mg/dL", ref: "7–20 mg/dL", statusClass: "val-high", statusText: "สูง" }
+            ],
+            CBC: [
+              { abbr: "Hct", meaning: "ความเข้มข้นเลือด (Hematocrit)", value: "49.5 %", ref: "40.0–50.0 %", statusClass: "val-high", statusText: "ค่อนข้างเข้มข้น" },
+              { abbr: "WBC", meaning: "เม็ดเลือดขาว (White Blood Cell)", value: "13.6 ×10³/µL", ref: "4.5–11.0 ×10³/µL", statusClass: "val-high", statusText: "สูง" }
+            ],
+            UA: [{ abbr: "UA", meaning: "การตรวจปัสสาวะ (Urinalysis)", value: "Ketone 2+, Specific Gravity 1.030", ref: "Negative", statusClass: "val-high", statusText: "เข้มข้น/คีโตน" }],
+            GLUCOSE_HBA1C: [{ abbr: "FBS", meaning: "ระดับน้ำตาลในเลือด (Fasting Blood Sugar)", value: "146 mg/dL", ref: "70–99 mg/dL", statusClass: "val-high", statusText: "สูง" }],
+            ELECTROLYTES: [{ abbr: "K+", meaning: "โพแทสเซียม (Potassium)", value: "3.7 mmol/L", ref: "3.5–5.1 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            COAG_PANEL: [{ abbr: "INR", meaning: "ค่าการแข็งตัวของเลือด (INR)", value: "1.1", ref: "0.8–1.2", statusClass: "val-normal", statusText: "ปกติ" }],
+            GAS_LACTATE: [{ abbr: "Lactate", meaning: "กรดแลคติกในเลือด (Blood Lactate)", value: "2.0 mmol/L", ref: "0.5–2.0 mmol/L", statusClass: "val-normal", statusText: "ปกติ" }],
+            LFT_BILIRUBIN: [{ abbr: "ALT", meaning: "เอนไซม์ตับ (Alanine Aminotransferase)", value: "42 U/L", ref: "7–45 U/L", statusClass: "val-normal", statusText: "ปกติ" }]
+          },
+          choices: [
+            {
+              text: "ทวนสอบผล Lipase/Amylase ที่สูงมาก พร้อมค่าไตและเม็ดเลือด แล้วรีบแจ้งแพทย์เวรทันทีเพื่อประเมินภาวะตับอ่อนอักเสบและภาวะขาดน้ำ",
+              correct: true,
+              explanation:
+                "ถูกต้องครับ Lipase และ Amylase สูงมากร่วมกับอาการปวดท้องร้าวไปหลังและภาวะขาดน้ำ ควรทวนสอบและรายงานแพทย์ทันทีเพื่อการดูแลที่เหมาะสม"
+            },
+            {
+              text: "ลดค่า Lipase ลงครึ่งหนึ่งก่อนส่งผล เนื่องจากผู้ป่วยยังไม่ได้อดอาหารครบ 12 ชั่วโมงก่อนมาโรงพยาบาล",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ห้ามปรับลดค่าผลตรวจจริงเด็ดขาด"
+            },
+            {
+              text: "เก็บสิ่งส่งตรวจไว้จนกว่าจะเข้าเวรเช้า เพราะอาการปวดท้องมักดีขึ้นเองหลังพักผ่อน",
+              correct: false,
+              explanation:
+                "ไม่เหมาะสมครับ ภาวะปวดท้องเฉียบพลันที่มีเอนไซม์ตับอ่อนสูงมากควรรายงานแพทย์ทันที"
+            },
+            {
+              text: "รายงานว่าผลตรวจปกติทั้งหมดเนื่องจากค่าโพแทสเซียมยังอยู่ในเกณฑ์อ้างอิงปกติ",
+              correct: false,
+              explanation:
+                "ไม่ถูกต้องครับ ต้องรายงานผลเอนไซม์ตับอ่อนและค่าที่ผิดปกติอย่างชัดเจน"
+            }
+          ]
+        }
+      ];
+
+      /* ====================================================================
+         4. 12 UNIQUE SVG CLINICAL VISUAL MONITORS
+         ==================================================================== */
+      function renderClinicalVisualSVG(type) {
+        if (type === "dengue_petechiae") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองไข้สูงและจุดเลือดออกใต้ผิวหนัง">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="108" cy="92" r="42" fill="#FDE68A" />
+              <circle cx="95" cy="86" r="3.6" fill="#1E293B" />
+              <circle cx="121" cy="86" r="3.6" fill="#1E293B" />
+              <circle cx="91" cy="98" r="6" fill="#FB7185" opacity="0.45" />
+              <circle cx="125" cy="98" r="6" fill="#FB7185" opacity="0.45" />
+              <path d="M100 110Q108 116 116 110" stroke="#1E293B" stroke-width="2.3" fill="none" stroke-linecap="round" />
+              <rect x="192" y="58" width="184" height="58" rx="29" fill="#FCD34D" />
+              <circle cx="228" cy="76" r="3.2" fill="#E11D48" />
+              <circle cx="246" cy="96" r="2.7" fill="#E11D48" />
+              <circle cx="266" cy="80" r="3.6" fill="#E11D48" />
+              <circle cx="286" cy="98" r="3" fill="#E11D48" />
+              <circle cx="308" cy="75" r="2.8" fill="#E11D48" />
+              <circle cx="332" cy="92" r="3.6" fill="#E11D48" />
+              <circle cx="352" cy="82" r="2.8" fill="#E11D48" />
+              <text x="192" y="146" fill="#FDA4AF" font-size="12" font-weight="700">Petechiae &amp; Fever • Platelet Watch</text>
+            </svg>
+          `;
+        }
+        if (type === "severe_anemia") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะซีดรุนแรงและแถบเปรียบเทียบสี">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="108" cy="92" r="42" fill="#F1F5F9" />
+              <circle cx="95" cy="86" r="3.6" fill="#334155" />
+              <circle cx="121" cy="86" r="3.6" fill="#334155" />
+              <path d="M101 111Q108 106 115 111" stroke="#94A3B8" stroke-width="2.3" fill="none" stroke-linecap="round" />
+              <rect x="192" y="50" width="188" height="22" rx="6" fill="#E11D48" />
+              <text x="202" y="65" fill="#FFFFFF" font-size="11" font-weight="700">Healthy Pink / Red</text>
+              <rect x="192" y="84" width="188" height="22" rx="6" fill="#E2E8F0" />
+              <text x="202" y="99" fill="#1E293B" font-size="11" font-weight="700">Marked Pallor (Hb Low)</text>
+              <text x="192" y="140" fill="#BAE6FD" font-size="12" font-weight="700">Severe Anemia &amp; Pallor Check</text>
+            </svg>
+          `;
+        }
+        if (type === "pyelonephritis_flank") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองอาการปวดบั้นเอวและปัสสาวะขุ่นเข้ม">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <rect x="78" y="38" width="76" height="106" rx="22" fill="#FDE68A" />
+              <circle cx="146" cy="102" r="14" fill="#FB7185" opacity="0.55" />
+              <path d="M164 88L178 102L164 116" stroke="#FDA4AF" stroke-width="3" fill="none" stroke-linecap="round" />
+              <rect x="242" y="48" width="88" height="94" rx="12" fill="rgba(248,250,252,0.12)" stroke="#94A3B8" stroke-width="2" />
+              <rect x="247" y="78" width="78" height="59" rx="8" fill="#B45309" opacity="0.88" />
+              <circle cx="270" cy="102" r="4" fill="#FEF3C7" opacity="0.65" />
+              <circle cx="300" cy="118" r="5" fill="#FEF3C7" opacity="0.55" />
+              <text x="212" y="165" fill="#FDE68A" font-size="12" font-weight="700">Right Flank Pain &amp; Turbid Urine</text>
+            </svg>
+          `;
+        }
+        if (type === "dka_kussmaul") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะน้ำตาลสูงวิกฤตและหายใจหอบลึก">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="104" cy="92" r="41" fill="#FDE68A" />
+              <circle cx="91" cy="86" r="3.5" fill="#1E293B" />
+              <circle cx="117" cy="86" r="3.5" fill="#1E293B" />
+              <ellipse cx="104" cy="110" rx="8" ry="6" fill="#F43F5E" />
+              <rect x="196" y="42" width="184" height="100" rx="14" fill="#0F172A" stroke="#FB7185" stroke-width="2.5" />
+              <text x="212" y="68" fill="#FDA4AF" font-size="11" font-weight="700">CRITICAL GLUCOSE</text>
+              <text x="212" y="102" fill="#FB7185" font-size="25" font-weight="700">475</text>
+              <text x="276" y="102" fill="#E2E8F0" font-size="12">mg/dL</text>
+              <text x="212" y="126" fill="#FDE68A" font-size="11">Ketone 3+ • Kussmaul Breathing</text>
+            </svg>
+          `;
+        }
+        if (type === "hemorrhage_ecchymosis") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองมอนิเตอร์ฉุกเฉินและรอยจ้ำเลือดขนาดใหญ่">
+              <rect x="0" y="0" width="420" height="185" fill="#160a14" />
+              <rect x="20" y="34" width="194" height="116" rx="12" fill="#090d16" stroke="#FB7185" stroke-width="2.4" />
+              <polyline
+                points="32,98 62,98 76,62 92,130 108,84 124,98 202,98"
+                fill="none"
+                stroke="#FB7185"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <text x="34" y="54" fill="#FDA4AF" font-size="11" font-weight="700">STAT MONITOR • CRITICAL</text>
+              <rect x="228" y="34" width="172" height="116" rx="12" fill="#1E1022" stroke="#F43F5E" stroke-width="2" />
+              <ellipse cx="314" cy="78" rx="46" ry="22" fill="#9F1239" opacity="0.72" />
+              <text x="242" y="124" fill="#FDA4AF" font-size="11.5" font-weight="700">Large Ecchymosis &amp; Bleed</text>
+              <text x="242" y="140" fill="#FDE68A" font-size="10.5">Hb / Platelet / PT-INR Watch</text>
+            </svg>
+          `;
+        }
+        if (type === "hyperkalemia_ecg") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองค่าโพแทสเซียมสูงและคลื่นหัวใจ">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <rect x="24" y="36" width="228" height="112" rx="14" fill="#08101c" stroke="#38BDF8" stroke-width="2" />
+              <polyline points="38,98 72,98 86,66 100,122 114,98 142,98 160,52 178,98 238,98" fill="none" stroke="#FB7185" stroke-width="2.8" />
+              <text x="38" y="56" fill="#7DD3FC" font-size="11" font-weight="700">CARDIAC RHYTHM MONITOR</text>
+              <rect x="266" y="36" width="130" height="112" rx="14" fill="#172554" stroke="#FB7185" stroke-width="2" />
+              <text x="282" y="72" fill="#FDA4AF" font-size="12" font-weight="700">K+ CRITICAL</text>
+              <text x="282" y="102" fill="#FFFFFF" font-size="18" font-weight="700">6.7</text>
+              <text x="282" y="126" fill="#CBD5E1" font-size="11">mmol/L • Renal</text>
+            </svg>
+          `;
+        }
+        if (type === "sepsis_rigors") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองไข้สูงหนาวสั่นและภาวะติดเชื้อรุนแรง">
+              <rect x="0" y="0" width="420" height="185" fill="#140c18" />
+              <circle cx="102" cy="92" r="40" fill="#FECDD3" />
+              <path d="M154 56L154 126" stroke="#F43F5E" stroke-width="8" stroke-linecap="round" />
+              <circle cx="154" cy="132" r="10" fill="#F43F5E" />
+              <rect x="190" y="42" width="200" height="100" rx="14" fill="#0F172A" stroke="#FB7185" stroke-width="2.2" />
+              <text x="206" y="70" fill="#FDA4AF" font-size="12" font-weight="700">FEVER 39.3°C • HR 120</text>
+              <text x="206" y="96" fill="#FDE68A" font-size="13" font-weight="700">Sepsis / Lactate Alert</text>
+              <text x="206" y="120" fill="#CBD5E1" font-size="11">Rigors &amp; Altered Alertness</text>
+            </svg>
+          `;
+        }
+        if (type === "aki_uremia") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะไตทำงานลดลงและของเสียคั่ง">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <ellipse cx="96" cy="84" rx="22" ry="34" fill="#F59E0B" opacity="0.78" />
+              <ellipse cx="144" cy="102" rx="22" ry="34" fill="#D97706" opacity="0.85" />
+              <rect x="196" y="42" width="194" height="100" rx="14" fill="#0F172A" stroke="#FBBF24" stroke-width="2.2" />
+              <text x="212" y="70" fill="#FDE68A" font-size="12" font-weight="700">RENAL / UREMIA WATCH</text>
+              <text x="212" y="96" fill="#FB7185" font-size="13" font-weight="700">Creatinine &amp; BUN High</text>
+              <text x="212" y="120" fill="#CBD5E1" font-size="11">Low Urine Output &amp; Nausea</text>
+            </svg>
+          `;
+        }
+        if (type === "hemolysis_jaundice") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะตัวเหลืองตาเหลืองและปัสสาวะสีเข้มจากเม็ดเลือดแตก">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="96" cy="92" r="38" fill="#FDE047" />
+              <circle cx="84" cy="86" r="3.6" fill="#1E293B" />
+              <circle cx="108" cy="86" r="3.6" fill="#1E293B" />
+              <rect x="156" y="48" width="66" height="88" rx="10" fill="rgba(248,250,252,0.12)" stroke="#94A3B8" stroke-width="1.8" />
+              <rect x="160" y="76" width="58" height="56" rx="7" fill="#991B1B" />
+              <rect x="242" y="44" width="154" height="96" rx="14" fill="#0F172A" stroke="#FB7185" stroke-width="2" />
+              <text x="256" y="72" fill="#FDA4AF" font-size="11.5" font-weight="700">HEMOLYSIS &amp; JAUNDICE</text>
+              <text x="256" y="98" fill="#FDE68A" font-size="12.5" font-weight="700">Bilirubin High / Hb Low</text>
+              <text x="256" y="120" fill="#CBD5E1" font-size="10.5">Dark Urine &amp; Pallor</text>
+            </svg>
+          `;
+        }
+        if (type === "hepatic_encephalopathy") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะตับบกพร่องและอาการซึมสับสน">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="102" cy="92" r="40" fill="#FDE047" />
+              <circle cx="89" cy="86" r="3.5" fill="#1E293B" />
+              <circle cx="115" cy="86" r="3.5" fill="#1E293B" />
+              <path d="M93 111Q102 105 111 111" stroke="#1E293B" stroke-width="2.2" fill="none" />
+              <rect x="186" y="42" width="204" height="100" rx="14" fill="#0F172A" stroke="#FACC15" stroke-width="2.2" />
+              <text x="202" y="70" fill="#FEF08A" font-size="11.5" font-weight="700">HEPATIC FUNCTION ALERT</text>
+              <text x="202" y="96" fill="#FB7185" font-size="13" font-weight="700">Bilirubin &amp; INR Elevated</text>
+              <text x="202" y="120" fill="#CBD5E1" font-size="11">Confusion &amp; Bleeding Risk</text>
+            </svg>
+          `;
+        }
+        if (type === "hypoxia_gas") {
+          return `
+            <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองภาวะขาดออกซิเจนและการตรวจแก๊สในเลือด">
+              <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+              <circle cx="102" cy="92" r="40" fill="#BAE6FD" />
+              <path d="M74 62L130 122" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="4 4" />
+              <rect x="186" y="42" width="204" height="100" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2" />
+              <text x="202" y="70" fill="#7DD3FC" font-size="11.5" font-weight="700">HYPOXIA / ACID-BASE CHECK</text>
+              <text x="202" y="96" fill="#FB7185" font-size="13" font-weight="700">Blood Gas &amp; Lactate High</text>
+              <text x="202" y="120" fill="#CBD5E1" font-size="11">Headache &amp; Shortness of Breath</text>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 420 185" role="img" aria-label="ภาพจำลองอาการปวดท้องส่วนบนและภาวะขาดน้ำ">
+            <rect x="0" y="0" width="420" height="185" fill="#0c1a2e" />
+            <rect x="74" y="38" width="82" height="106" rx="22" fill="#FDE68A" />
+            <ellipse cx="115" cy="94" rx="22" ry="12" fill="#FB7185" opacity="0.45" />
+            <circle cx="115" cy="94" r="6" fill="#F43F5E" />
+            <rect x="192" y="42" width="198" height="100" rx="14" fill="#0F172A" stroke="#FBBF24" stroke-width="2.2" />
+            <text x="208" y="70" fill="#FDE68A" font-size="11.5" font-weight="700">ACUTE PANCREATITIS WATCH</text>
+            <text x="208" y="96" fill="#FB7185" font-size="13" font-weight="700">Lipase / Amylase High</text>
+            <text x="208" y="120" fill="#CBD5E1" font-size="11">Epigastric Pain &amp; Dehydration</text>
+          </svg>
+        `;
+      }
+
+      /* ====================================================================
+         5. WEB AUDIO API SOUND ENGINE (Emergency & Analysis Cues)
+         ==================================================================== */
+      const SoundEngine = {
+        muted: false,
+        ctx: null,
+
+        ensureContext() {
+          if (this.muted) return null;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!this.ctx) {
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        },
+
+        playTone(freq, durationSec, type, gainPeak, delaySec) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + (delaySec || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainPeak || 0.08, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + durationSec + 0.02);
+          } catch (e) {
+            // Ignore audio errors in sandboxed contexts
+          }
+        },
+
+        playClick() {
+          this.playTone(640, 0.07, "triangle", 0.06, 0);
+        },
+
+        playEmergencyAnalysisCue() {
+          this.playTone(880, 0.16, "sawtooth", 0.07, 0);
+          this.playTone(660, 0.16, "sawtooth", 0.07, 0.18);
+          this.playTone(940, 0.18, "sawtooth", 0.075, 0.38);
+          this.playTone(660, 0.18, "sawtooth", 0.075, 0.58);
+        },
+
+        playResult(isCorrect) {
+          if (isCorrect) {
+            this.playTone(587.33, 0.12, "sine", 0.08, 0);
+            this.playTone(880, 0.22, "sine", 0.09, 0.13);
+          } else {
+            this.playTone(311.13, 0.18, "triangle", 0.08, 0);
+            this.playTone(233.08, 0.26, "triangle", 0.08, 0.19);
+          }
+        }
+      };
+
+      /* ====================================================================
+         6. STATE & NON-REPEATING RANDOM CASE ENGINE (12 Cases / 5 Per Round)
+         ==================================================================== */
+      const CASE_TIME_LIMIT = 75;
+      const CASES_PER_ROUND = 5;
+
+      const state = {
+        mode: "challenge", // "challenge" | "simulator"
+        screen: "checkin", // "checkin" | "play"
+        playerName: SafeMemoryStore.get("playerName") || "นศ.ทพ. พิมพ์ชนก",
+        playerRole: SafeMemoryStore.get("playerRole") || "นักเทคนิคการแพทย์เวรดึก",
+        caseBag: [],
+        usedInRoundIds: [],
+        roundCases: [],
+        caseIndex: 0,
+        score: 0,
+        timeLeft: CASE_TIME_LIMIT,
+        timerId: null,
+        workflowStep: 1, // 1 = order labs, 2 = analyzing/results, 3 = action choice
+        orderedTests: [],
+        orderBonusPts: 0,
+        caseCompleted: false,
+        results: []
+      };
+
+      function clearTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function refillCaseBag(excludeIds) {
+        const excluded = Array.isArray(excludeIds) ? excludeIds : [];
+        let pool = CLINICAL_CASES.filter((c) => !excluded.includes(c.id));
+        if (pool.length === 0) {
+          pool = CLINICAL_CASES.slice();
+        }
+        const shuffled = pool.slice();
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = shuffled[i];
+          shuffled[i] = shuffled[j];
+          shuffled[j] = temp;
+        }
+        state.caseBag = shuffled;
+      }
+
+      function drawUniqueCase(excludeIds) {
+        const excluded = Array.isArray(excludeIds) ? excludeIds : [];
+        if (state.caseBag.length === 0) {
+          refillCaseBag(excluded);
+        }
+        let idx = state.caseBag.findIndex((c) => !excluded.includes(c.id));
+        if (idx === -1) {
+          refillCaseBag(excluded);
+          idx = state.caseBag.findIndex((c) => !excluded.includes(c.id));
+          if (idx === -1) idx = 0;
+        }
+        const picked = state.caseBag.splice(idx, 1)[0];
+        if (state.caseBag.length === 0) {
+          refillCaseBag(excluded.concat(picked ? [picked.id] : []));
+        }
+        return picked;
+      }
+
+      function buildNewRoundCases(count) {
+        const round = [];
+        const pickedIds = [];
+        for (let i = 0; i < count; i += 1) {
+          const nextCase = drawUniqueCase(pickedIds);
+          if (nextCase) {
+            round.push(nextCase);
+            pickedIds.push(nextCase.id);
+          }
+        }
+        state.roundCases = round;
+        state.usedInRoundIds = pickedIds;
+      }
+
+      function getCurrentCase() {
+        return state.roundCases[state.caseIndex] || null;
+      }
+
+      function rerollCurrentCase() {
+        if (state.caseCompleted || !$("shift-summary").classList.contains("hidden")) return;
+        SoundEngine.playClick();
+        const activeIds = state.roundCases.map((c) => c.id);
+        const replacement = drawUniqueCase(activeIds);
+        if (replacement) {
+          state.roundCases[state.caseIndex] = replacement;
+          state.usedInRoundIds = state.roundCases.map((c) => c.id);
+          loadCase(state.caseIndex);
+        }
+      }
+
+      /* ====================================================================
+         7. CHECK-IN, ROLE GUIDANCE & LIVE ROSTER
+         ==================================================================== */
+      function updateRoleGuidance() {
+        const selectEl = $("select-player-role");
+        const roleName = selectEl ? selectEl.value : state.playerRole;
+        state.playerRole = roleName;
+        SafeMemoryStore.set("playerRole", roleName);
+
+        const badgeEl = $("header-role-badge");
+        if (badgeEl) badgeEl.textContent = roleName;
+
+        const guideEl = $("role-guidance-text");
+        if (guideEl) {
+          guideEl.textContent = ROLE_GUIDANCE[roleName] || ROLE_GUIDANCE["นักเทคนิคการแพทย์เวรดึก"];
+        }
+      }
+
+      function renderRoster() {
+        const tbody = $("roster-tbody");
+        if (!tbody) return;
+        tbody.innerHTML = dutyRoster
+          .map(
+            (row) => `
+            <tr>
+              <td><strong>${escapeHtml(row.name)}</strong></td>
+              <td>${escapeHtml(row.role)}</td>
+              <td style="font-family:var(--font-mono);color:var(--text-muted);">${escapeHtml(row.time)}</td>
+              <td style="font-family:var(--font-mono);color:var(--teal-300);">${escapeHtml(row.score)}</td>
+              <td><span class="status-badge">${escapeHtml(row.status)}</span></td>
+            </tr>
+          `
+          )
+          .join("");
+      }
+
+      function formatNowTime() {
+        try {
+          const d = new Date();
+          return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+        } catch (e) {
+          return "เข้าเวรแล้ว";
+        }
+      }
+
+      function startShiftFromCheckIn() {
+        SoundEngine.playClick();
+        const nameInput = $("input-player-name");
+        const rawName = nameInput ? nameInput.value.trim() : "";
+        state.playerName = rawName || "นทพ.เวรดึก #04";
+        SafeMemoryStore.set("playerName", state.playerName);
+        updateRoleGuidance();
+
+        state.caseIndex = 0;
+        state.score = 0;
+        state.results = [];
+        state.caseCompleted = false;
+        buildNewRoundCases(CASES_PER_ROUND);
+
+        dutyRoster.unshift({
+          name: state.playerName,
+          role: state.playerRole,
+          time: formatNowTime(),
+          score: "0 / 500",
+          status: "เข้าเวรแล้ว"
+        });
+        renderRoster();
+
+        switchMode("challenge");
+        state.screen = "play";
+        $("view-checkin").classList.add("hidden");
+        $("view-challenge").classList.remove("hidden");
+        $("shift-summary").classList.add("hidden");
+        $("case-stage").classList.remove("hidden");
+
+        loadCase(0);
+      }
+
+      /* ====================================================================
+         8. CHALLENGE CASE FLOW (75s TIMER + 3-STEP LAB WORKFLOW)
+         ==================================================================== */
+      function updateHud() {
+        $("hud-player-info").textContent = `${state.playerName} • ${state.playerRole}`;
+        $("hud-case-progress").textContent = `${Math.min(state.caseIndex + 1, state.roundCases.length)} / ${state.roundCases.length}`;
+        $("hud-score").textContent = `${state.score} pts`;
+        $("hud-timer").textContent = formatClock(state.timeLeft);
+
+        const timerBox = $("timer-hud-box");
+        if (state.timeLeft <= 15 && !state.caseCompleted) {
+          timerBox.classList.add("urgent");
+        } else {
+          timerBox.classList.remove("urgent");
+        }
+      }
+
+      function setStepperState(stepNum) {
+        state.workflowStep = stepNum;
+        [1, 2, 3].forEach((n) => {
+          const chip = $("step-chip-" + n);
+          chip.classList.remove("active", "done");
+          if (n < stepNum) chip.classList.add("done");
+          else if (n === stepNum) chip.classList.add("active");
+        });
+      }
+
+      function startCaseTimer() {
+        clearTimer();
+        state.timeLeft = CASE_TIME_LIMIT;
+        updateHud();
+
+        state.timerId = setInterval(() => {
+          if (state.caseCompleted || state.mode !== "challenge") {
+            clearTimer();
+            return;
+          }
+          if (state.workflowStep !== 2) {
+            state.timeLeft -= 1;
+            updateHud();
+            if (state.timeLeft <= 0) {
+              clearTimer();
+              handleTimeExpired();
+            }
+          }
+        }, 1000);
+      }
+
+      function handleTimeExpired() {
+        if (state.caseCompleted) return;
+        state.caseCompleted = true;
+        const c = getCurrentCase();
+        if (!c) return;
+        const correctChoice = c.choices.find((ch) => ch.correct);
+
+        renderLabResultsTable(c, c.recommendedTests);
+        $("step-2-panel").classList.remove("hidden");
+        $("analysis-pipeline").classList.add("hidden");
+        $("lab-results-block").classList.remove("hidden");
+        $("step-3-panel").classList.remove("hidden");
+        renderActionChoices(c, true);
+
+        const ptsEarned = 20;
+        state.score += ptsEarned;
+        updateHud();
+
+        state.results.push({
+          caseTitle: c.title,
+          pts: ptsEarned,
+          isCorrect: false,
+          note: "หมดเวลา 75 วินาที • " + (correctChoice ? correctChoice.explanation : "")
+        });
+
+        SoundEngine.playResult(false);
+        showFeedbackPanel(
+          "⏰ หมดเวลาสำหรับเคสนี้ (+20 pts)",
+          `หมดเวลาปฏิบัติงานในเคสนี้ก่อนครับ แนวทางที่เหมาะสมคือ: ${correctChoice ? correctChoice.explanation : ""}`
+        );
+      }
+
+      function loadCase(idx) {
+        clearTimer();
+        const c = state.roundCases[idx];
+        if (!c) {
+          showShiftSummary();
+          return;
+        }
+
+        state.caseIndex = idx;
+        state.caseCompleted = false;
+        state.orderedTests = [];
+        state.orderBonusPts = 0;
+
+        const sevEl = $("case-severity-badge");
+        sevEl.className = "severity-tag " + c.severityClass;
+        sevEl.textContent = c.severityLabel;
+
+        $("case-title").textContent = c.title;
+        $("case-specimen-id").textContent = "SPECIMEN #" + c.specimenId;
+        $("case-patient-meta").textContent = c.patientMeta;
+        $("case-symptoms").textContent = c.symptoms;
+
+        // Visual SVG & Hotspots
+        $("case-visual-svg").innerHTML = renderClinicalVisualSVG(c.visualType);
+        const hotspotsEl = $("case-hotspots");
+        const hotspotDetailEl = $("case-hotspot-detail");
+        hotspotDetailEl.textContent = "แตะจุดสังเกตบนภาพเพื่อดูข้อสังเกตทางคลินิกประกอบการเลือกตรวจแล็บ";
+
+        hotspotsEl.innerHTML = c.hotspots
+          .map(
+            (hs, hIdx) => `
+            <button type="button" class="hotspot-btn" data-hs-idx="${hIdx}">
+              ${escapeHtml(hs.label)}
+            </button>
+          `
+          )
+          .join("");
+
+        hotspotsEl.querySelectorAll(".hotspot-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            SoundEngine.playClick();
+            const hs = c.hotspots[Number(this.getAttribute("data-hs-idx"))];
+            hotspotsEl.querySelectorAll(".hotspot-btn").forEach((b) => b.classList.remove("active"));
+            this.classList.add("active");
+            if (hs) hotspotDetailEl.textContent = hs.detail;
+          });
+        });
+
+        // Reset 3-Step Workflow Panels
+        setStepperState(1);
+        $("step-1-panel").classList.remove("hidden");
+        $("step-2-panel").classList.add("hidden");
+        $("step-3-panel").classList.add("hidden");
+        $("analysis-pipeline").classList.add("hidden");
+        $("lab-results-block").classList.add("hidden");
+        $("case-feedback").classList.add("hidden");
+
+        const hintEl = $("step-1-panel").querySelector(".section-desc");
+        if (hintEl) {
+          hintEl.textContent = "พิจารณาอาการผู้ป่วยและภาพสังเกตทางคลินิก แล้วเลือกรายการตรวจที่เหมาะสมก่อนส่งวิเคราะห์";
+          hintEl.style.color = "";
+        }
+
+        // Render Lab Order Checkboxes
+        const gridEl = $("lab-order-grid");
+        gridEl.innerHTML = LAB_ORDER_CATALOG.map(
+          (item) => `
+            <label class="test-option-card" data-test-card="${item.id}">
+              <input type="checkbox" value="${item.id}" />
+              <div>
+                <div class="test-code-line">${escapeHtml(item.title)}</div>
+                <div class="test-sub-line">${escapeHtml(item.subtitle)}</div>
+              </div>
+            </label>
+          `
+        ).join("");
+
+        gridEl.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+          chk.addEventListener("change", function () {
+            SoundEngine.playClick();
+            const card = this.closest("[data-test-card]");
+            if (card) {
+              card.classList.toggle("selected", this.checked);
+            }
+          });
+        });
+
+        $("btn-run-labs").disabled = false;
+        $("btn-next-case").textContent =
+          idx === state.roundCases.length - 1 ? "ดูสรุปผลการปฏิบัติงานเวรดึก →" : "ไปยังเคสถัดไป →";
+
+        startCaseTimer();
+      }
+
+      function handleRunLabsClick() {
+        if (state.caseCompleted || state.workflowStep !== 1) return;
+        const checkedIds = Array.from(document.querySelectorAll('#lab-order-grid input[type="checkbox"]:checked')).map(
+          (el) => el.value
+        );
+
+        if (checkedIds.length === 0) {
+          SoundEngine.playTone(280, 0.14, "triangle", 0.06, 0);
+          const hintEl = $("step-1-panel").querySelector(".section-desc");
+          if (hintEl) {
+            hintEl.textContent = "กรุณาเลือกรายการตรวจแล็บอย่างน้อย 1 รายการก่อนกดส่งตรวจครับ";
+            hintEl.style.color = "#fda4af";
+          }
+          return;
+        }
+
+        state.orderedTests = checkedIds;
+        $("btn-run-labs").disabled = true;
+        document.querySelectorAll('#lab-order-grid input[type="checkbox"]').forEach((cb) => {
+          cb.disabled = true;
+        });
+
+        setStepperState(2);
+        $("step-2-panel").classList.remove("hidden");
+        const pipelineEl = $("analysis-pipeline");
+        const stepLabelEl = $("pipeline-step-label");
+        const pctEl = $("pipeline-percent");
+        const fillEl = $("pipeline-progress-fill");
+
+        pipelineEl.classList.remove("hidden");
+        fillEl.style.width = "18%";
+        pctEl.textContent = "18%";
+        stepLabelEl.textContent = "🚨 1/3 กำลังสแกนบาร์โค้ดและตรวจเช็กสิ่งส่งตรวจ...";
+
+        SoundEngine.playEmergencyAnalysisCue();
+
+        setTimeout(() => {
+          if (state.mode !== "challenge") return;
+          fillEl.style.width = "58%";
+          pctEl.textContent = "58%";
+          stepLabelEl.textContent = "🚨 2/3 กำลังวิเคราะห์ผลบนเครื่องวิเคราะห์อัตโนมัติ...";
+        }, 420);
+
+        setTimeout(() => {
+          if (state.mode !== "challenge") return;
+          fillEl.style.width = "92%";
+          pctEl.textContent = "92%";
+          stepLabelEl.textContent = "🚨 3/3 กำลังตรวจสอบค่าอ้างอิงและค่าวิกฤต...";
+        }, 850);
+
+        setTimeout(() => {
+          if (state.mode !== "challenge") return;
+          fillEl.style.width = "100%";
+          pctEl.textContent = "100%";
+          pipelineEl.classList.add("hidden");
+
+          const c = getCurrentCase();
+          if (!c) return;
+          evaluateLabOrderQuality(c, checkedIds);
+          renderLabResultsTable(c, checkedIds);
+          $("lab-results-block").classList.remove("hidden");
+
+          setStepperState(3);
+          $("step-3-panel").classList.remove("hidden");
+          renderActionChoices(c, false);
+        }, 1250);
+      }
+
+      function evaluateLabOrderQuality(caseObj, orderedIds) {
+        const rec = caseObj.recommendedTests;
+        const hitCount = rec.filter((id) => orderedIds.includes(id)).length;
+        const badgeEl = $("order-relevance-badge");
+        const noteEl = $("order-feedback-note");
+
+        if (hitCount === rec.length && orderedIds.length <= rec.length + 1) {
+          state.orderBonusPts = 20;
+          badgeEl.textContent = "สั่งตรวจตรงประเด็น (+20 pts)";
+          badgeEl.style.background = "rgba(52, 211, 153, 0.16)";
+          badgeEl.style.color = "#6ee7b7";
+          noteEl.textContent = "สั่งตรวจรายการสำคัญครบถ้วนสอดคล้องกับอาการและบริบทของผู้ป่วย";
+        } else if (hitCount > 0) {
+          state.orderBonusPts = 10;
+          badgeEl.textContent = "สั่งตรวจบางส่วน (+10 pts)";
+          badgeEl.style.background = "rgba(251, 191, 36, 0.16)";
+          badgeEl.style.color = "#fde68a";
+          noteEl.textContent = `รายการตรวจหลักที่แนะนำสำหรับเคสนี้คือ: ${rec.join(", ")}`;
+        } else {
+          state.orderBonusPts = 5;
+          badgeEl.textContent = "ลองปรับการสั่งตรวจ (+5 pts)";
+          badgeEl.style.background = "rgba(56, 189, 248, 0.15)";
+          badgeEl.style.color = "#7dd3fc";
+          noteEl.textContent = `ระบบแสดงผลตรวจที่คุณสั่ง และแนะนำเพิ่มเติมว่าเคสนี้ควรดู: ${rec.join(", ")}`;
+        }
+      }
+
+      function renderLabResultsTable(caseObj, testIds) {
+        const rows = [];
+        testIds.forEach((tId) => {
+          const list = caseObj.labResultsByTest[tId] || [];
+          list.forEach((lab) => rows.push(lab));
+        });
+
+        $("case-lab-tbody").innerHTML = rows
+          .map(
+            (lab) => `
+            <tr>
+              <td>
+                <strong>${escapeHtml(lab.abbr)}</strong>
+                <span class="abbr-explain">${escapeHtml(lab.meaning)}</span>
+              </td>
+              <td><span class="${lab.statusClass}">${escapeHtml(lab.value)}</span></td>
+              <td style="font-family:var(--font-mono);color:var(--text-muted);font-size:0.78rem;">${escapeHtml(lab.ref)}</td>
+              <td><span class="${lab.statusClass}">${escapeHtml(lab.statusText)}</span></td>
+            </tr>
+          `
+          )
+          .join("");
+      }
+
+      function renderActionChoices(caseObj, disabledInitially) {
+        const choicesEl = $("case-choices");
+        choicesEl.innerHTML = caseObj.choices
+          .map(
+            (ch, idx) => `
+            <button type="button" class="choice-btn" data-choice-idx="${idx}" ${disabledInitially ? "disabled" : ""}>
+              <strong>แนวทางที่ ${idx + 1}:</strong> ${escapeHtml(ch.text)}
+            </button>
+          `
+          )
+          .join("");
+
+        choicesEl.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            if (state.caseCompleted) return;
+            const chIdx = Number(this.getAttribute("data-choice-idx"));
+            handleSelectActionChoice(caseObj, chIdx, this);
+          });
+        });
+      }
+
+      function handleSelectActionChoice(caseObj, choiceIdx, btnEl) {
+        state.caseCompleted = true;
+        clearTimer();
+
+        document.querySelectorAll(".choice-btn").forEach((b) => {
+          b.disabled = true;
+        });
+
+        const chosen = caseObj.choices[choiceIdx];
+        const isCorrect = Boolean(chosen && chosen.correct);
+        const speedBonus = isCorrect ? Math.max(0, Math.round(state.timeLeft * 0.25)) : 0;
+        const ptsEarned = (isCorrect ? 60 + speedBonus : 10) + state.orderBonusPts;
+
+        state.score += ptsEarned;
+        updateHud();
+
+        if (btnEl) {
+          btnEl.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+        }
+
+        state.results.push({
+          caseTitle: caseObj.title,
+          pts: ptsEarned,
+          isCorrect,
+          note: (chosen ? chosen.explanation : "") + ` [ตรวจที่สั่ง: ${state.orderedTests.join(", ")}]`
+        });
+
+        SoundEngine.playResult(isCorrect);
+        showFeedbackPanel(
+          isCorrect
+            ? `✅ ตัดสินใจถูกต้องตามหลักการ (+${ptsEarned} pts)`
+            : `⚠️ ยังไม่ตรงกับแนวทางที่เหมาะสมที่สุด (+${ptsEarned} pts)`,
+          chosen ? chosen.explanation : ""
+        );
+      }
+
+      function showFeedbackPanel(title, body) {
+        $("feedback-title").textContent = title;
+        $("feedback-body").textContent = body;
+        $("case-feedback").classList.remove("hidden");
+      }
+
+      function handleNextCaseClick() {
+        SoundEngine.playClick();
+        if (state.caseIndex + 1 < state.roundCases.length) {
+          loadCase(state.caseIndex + 1);
+        } else {
+          showShiftSummary();
+        }
+      }
+
+      function showShiftSummary() {
+        clearTimer();
+        $("case-stage").classList.add("hidden");
+        $("shift-summary").classList.remove("hidden");
+
+        const correctCount = state.results.filter((r) => r.isCorrect).length;
+        const totalCases = Math.max(1, state.results.length);
+        const maxScore = totalCases * 100;
+        const pct = Math.min(100, Math.round((state.score / maxScore) * 100));
+        let gradeText = "กำลังพัฒนา";
+        if (pct >= 80) gradeText = "ดีเยี่ยม (A)";
+        else if (pct >= 65) gradeText = "ดีมาก (B+)";
+        else if (pct >= 50) gradeText = "ผ่านเกณฑ์ (B)";
+
+        $("summary-subtitle").textContent = `ผู้เข้าเวร: ${state.playerName} • ตำแหน่ง/แผนก: ${state.playerRole}`;
+        $("summary-score").textContent = `${state.score} / ${maxScore}`;
+        $("summary-correct").textContent = `${correctCount} / ${totalCases}`;
+        $("summary-grade").textContent = gradeText;
+        $("summary-role-note").textContent =
+          ROLE_GUIDANCE[state.playerRole] || ROLE_GUIDANCE["นักเทคนิคการแพทย์เวรดึก"];
+
+        $("summary-tbody").innerHTML = state.results
+          .map(
+            (r, idx) => `
+            <tr>
+              <td style="font-family:var(--font-mono);">${idx + 1}</td>
+              <td><strong>${escapeHtml(r.caseTitle)}</strong></td>
+              <td style="font-family:var(--font-mono);color:${r.isCorrect ? "#34d399" : "#fbbf24"};">+${r.pts} pts</td>
+              <td style="color:var(--text-secondary);">${escapeHtml(r.note)}</td>
+            </tr>
+          `
+          )
+          .join("");
+
+        if (dutyRoster.length > 0) {
+          dutyRoster[0].score = `${state.score} / ${maxScore}`;
+          dutyRoster[0].status = "เสร็จสิ้นเวร";
+          renderRoster();
+        }
+      }
+
+      /* ====================================================================
+         9. FREE SIMULATOR MODE
+         ==================================================================== */
+      const SIM_PRESETS = {
+        normal: { hb: 13.8, wbc: 7.2, plt: 260, fbs: 88, cr: 0.9, k: 4.2, inr: 1.0 },
+        anemia: { hb: 7.6, wbc: 6.4, plt: 245, fbs: 92, cr: 0.8, k: 4.1, inr: 1.0 },
+        infection: { hb: 13.2, wbc: 18.5, plt: 310, fbs: 104, cr: 1.1, k: 4.3, inr: 1.2 },
+        dka: { hb: 14.5, wbc: 12.0, plt: 280, fbs: 430, cr: 1.9, k: 4.7, inr: 1.1 },
+        hemorrhage: { hb: 5.8, wbc: 11.2, plt: 22, fbs: 96, cr: 1.4, k: 4.5, inr: 1.8 },
+        hyperkalemia: { hb: 10.2, wbc: 8.1, plt: 220, fbs: 98, cr: 5.1, k: 6.5, inr: 1.1 },
+        coagulopathy: { hb: 8.9, wbc: 9.5, plt: 88, fbs: 90, cr: 1.2, k: 4.0, inr: 3.4 }
+      };
+
+      function updateSimulator() {
+        const hb = parseFloat($("sim-hb").value);
+        const wbc = parseFloat($("sim-wbc").value);
+        const plt = parseFloat($("sim-plt").value);
+        const fbs = parseFloat($("sim-fbs").value);
+        const cr = parseFloat($("sim-cr").value);
+        const k = parseFloat($("sim-k").value);
+        const inr = parseFloat($("sim-inr").value);
+
+        const hbCls = hb < 7.0 ? "val-critical" : hb < 12.0 ? "val-low" : hb > 17.5 ? "val-high" : "val-normal";
+        const wbcCls = wbc < 3.0 ? "val-critical" : wbc < 4.5 ? "val-low" : wbc > 11.0 ? "val-high" : "val-normal";
+        const pltCls = plt < 50 ? "val-critical" : plt < 150 ? "val-low" : plt > 450 ? "val-high" : "val-normal";
+        const fbsCls = fbs >= 300 || fbs < 55 ? "val-critical" : fbs > 125 ? "val-high" : fbs < 70 ? "val-low" : "val-normal";
+        const crCls = cr >= 3.0 ? "val-critical" : cr > 1.2 ? "val-high" : cr < 0.6 ? "val-low" : "val-normal";
+        const kCls = k >= 6.0 || k <= 2.8 ? "val-critical" : k > 5.1 ? "val-high" : k < 3.5 ? "val-low" : "val-normal";
+        const inrCls = inr >= 3.0 ? "val-critical" : inr > 1.2 ? "val-high" : inr < 0.8 ? "val-low" : "val-normal";
+
+        setSimVal("sim-hb-val", `${hb.toFixed(1)} g/dL`, hbCls);
+        setSimVal("sim-wbc-val", `${wbc.toFixed(1)} ×10³/µL`, wbcCls);
+        setSimVal("sim-plt-val", `${Math.round(plt)} ×10³/µL`, pltCls);
+        setSimVal("sim-fbs-val", `${Math.round(fbs)} mg/dL`, fbsCls);
+        setSimVal("sim-cr-val", `${cr.toFixed(1)} mg/dL`, crCls);
+        setSimVal("sim-k-val", `${k.toFixed(1)} mmol/L`, kCls);
+        setSimVal("sim-inr-val", `${inr.toFixed(1)}`, inrCls);
+
+        const findings = [];
+        const followups = [];
+        let critical = false;
+
+        if (hb < 12.0) {
+          findings.push(`Hb (${hb.toFixed(1)} g/dL) ต่ำกว่าช่วงอ้างอิง (ภาวะซีด)`);
+          followups.push("CBC / Reticulocyte / Peripheral Smear");
+          if (hb < 7.0) critical = true;
+        } else if (hb > 17.5) {
+          findings.push(`Hb (${hb.toFixed(1)} g/dL) สูงกว่าเกณฑ์อ้างอิง`);
+        }
+
+        if (wbc > 11.0) {
+          findings.push(`WBC (${wbc.toFixed(1)} ×10³/µL) สูง (สัมพันธ์กับการอักเสบ/ติดเชื้อ)`);
+          followups.push("WBC Differential / UA / Blood Gas & Lactate");
+        } else if (wbc < 4.5) {
+          findings.push(`WBC (${wbc.toFixed(1)} ×10³/µL) ต่ำกว่าช่วงอ้างอิง`);
+          if (wbc < 2.5) critical = true;
+        }
+
+        if (plt < 150) {
+          findings.push(`Platelet (${Math.round(plt)} ×10³/µL) ต่ำ (เฝ้าระวังเลือดออก)`);
+          followups.push("Platelet & Smear / PT-INR & aPTT");
+          if (plt < 50) critical = true;
+        }
+
+        if (fbs >= 126) {
+          findings.push(`FBS (${Math.round(fbs)} mg/dL) สูงกว่าปกติ`);
+          followups.push("UA (Ketone/Glucose) / HbA1c / Electrolytes");
+          if (fbs >= 300) critical = true;
+        } else if (fbs < 70) {
+          findings.push(`FBS (${Math.round(fbs)} mg/dL) ต่ำกว่าปกติ`);
+          if (fbs < 55) critical = true;
+        }
+
+        if (cr > 1.2) {
+          findings.push(`Creatinine (${cr.toFixed(1)} mg/dL) สูงกว่าเกณฑ์อ้างอิง`);
+          followups.push("Creatinine & BUN / Electrolytes / UA");
+          if (cr >= 3.0) critical = true;
+        }
+
+        if (k > 5.1) {
+          findings.push(`K+ (${k.toFixed(1)} mmol/L) สูงกว่าช่วงอ้างอิง`);
+          followups.push("Repeat K+ (Check Hemolysis) / Creatinine & BUN");
+          if (k >= 6.0) critical = true;
+        } else if (k < 3.5) {
+          findings.push(`K+ (${k.toFixed(1)} mmol/L) ต่ำกว่าช่วงอ้างอิง`);
+          followups.push("Electrolytes (K+/Na+) / Blood Gas");
+          if (k <= 2.8) critical = true;
+        }
+
+        if (inr > 1.2) {
+          findings.push(`INR (${inr.toFixed(1)}) สูงกว่าช่วงอ้างอิง`);
+          followups.push("PT / INR & aPTT / Bilirubin & LFT");
+          if (inr >= 3.0) critical = true;
+        }
+
+        const tag = $("sim-alert-tag");
+        if (critical) {
+          tag.textContent = "CRITICAL WATCH";
+          tag.style.background = "rgba(244, 63, 94, 0.22)";
+          tag.style.color = "#fda4af";
+          tag.style.borderColor = "rgba(244, 63, 94, 0.5)";
+        } else if (findings.length > 0) {
+          tag.textContent = "ABNORMAL / REVIEW";
+          tag.style.background = "rgba(251, 191, 36, 0.18)";
+          tag.style.color = "#fde68a";
+          tag.style.borderColor = "rgba(251, 191, 36, 0.4)";
+        } else {
+          tag.textContent = "NORMAL RANGE";
+          tag.style.background = "rgba(52, 211, 153, 0.14)";
+          tag.style.color = "#6ee7b7";
+          tag.style.borderColor = "rgba(52, 211, 153, 0.3)";
+        }
+
+        $("sim-summary-title").textContent =
+          findings.length === 0 ? "ค่าผลตรวจจำลองอยู่ในเกณฑ์ปกติ" : `พบค่าผิดปกติ ${findings.length} รายการ`;
+
+        $("sim-summary-text").textContent =
+          findings.length === 0
+            ? "ทุกพารามิเตอร์อยู่ในช่วงอ้างอิงพื้นฐาน สามารถกดปุ่ม Preset หรือเลื่อนแถบเพื่อจำลองสถานการณ์ต่างๆ ได้"
+            : findings.join(" • ");
+
+        const uniqueFollowups = Array.from(new Set(followups));
+        $("sim-followup-tests").textContent =
+          uniqueFollowups.length > 0 ? "รายการตรวจติดตามที่แนะนำ: " + uniqueFollowups.join(" • ") : "";
+
+        $("sim-visual-svg").innerHTML = `
+          <svg viewBox="0 0 420 198" role="img" aria-label="กราฟแท่งแสดงค่าผลตรวจจำลอง">
+            <rect x="0" y="0" width="420" height="198" fill="#0c1a2e" />
+            ${drawSimBar("Hb", Math.min(100, (hb / 19) * 100), 22, hbCls)}
+            ${drawSimBar("WBC", Math.min(100, (wbc / 28) * 100), 48, wbcCls)}
+            ${drawSimBar("Plt", Math.min(100, (plt / 600) * 100), 74, pltCls)}
+            ${drawSimBar("FBS", Math.min(100, (fbs / 500) * 100), 100, fbsCls)}
+            ${drawSimBar("Cr", Math.min(100, (cr / 6) * 100), 126, crCls)}
+            ${drawSimBar("K+", Math.min(100, (k / 7.5) * 100), 152, kCls)}
+            ${drawSimBar("INR", Math.min(100, (inr / 5) * 100), 178, inrCls)}
+          </svg>
+        `;
+      }
+
+      function drawSimBar(label, pct, yPos, statusCls) {
+        const colors = {
+          "val-normal": "#34d399",
+          "val-low": "#38bdf8",
+          "val-high": "#fbbf24",
+          "val-critical": "#fb7185"
+        };
+        const col = colors[statusCls] || "#2dd4bf";
+        const w = Math.max(8, (pct / 100) * 260);
+        return `
+          <text x="16" y="${yPos}" fill="#cbd5e1" font-size="12" font-weight="700">${label}</text>
+          <rect x="64" y="${yPos - 10}" width="260" height="13" rx="6" fill="rgba(148,163,184,0.16)" />
+          <rect x="64" y="${yPos - 10}" width="${w.toFixed(1)}" height="13" rx="6" fill="${col}" />
+          <text x="334" y="${yPos}" fill="${col}" font-size="11" font-weight="700">${Math.round(pct)}%</text>
+        `;
+      }
+
+      function setSimVal(id, text, cls) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = cls;
+      }
+
+      /* ====================================================================
+         10. GLOSSARY MODAL & MODE SWITCHING
+         ==================================================================== */
+      function renderGlossary(filterText) {
+        const q = (filterText || "").trim().toLowerCase();
+        const list = GLOSSARY_ITEMS.filter(
+          (it) =>
+            !q ||
+            it.code.toLowerCase().includes(q) ||
+            it.full.toLowerCase().includes(q) ||
+            it.desc.toLowerCase().includes(q)
+        );
+        $("glossary-list").innerHTML = list
+          .map(
+            (it) => `
+            <div class="glossary-item">
+              <div>
+                <span class="glossary-code">${escapeHtml(it.code)}</span>
+                <span class="glossary-full">(${escapeHtml(it.full)})</span>
+              </div>
+              <div class="glossary-desc">${escapeHtml(it.desc)}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function openGlossary() {
+        SoundEngine.playClick();
+        renderGlossary($("glossary-search").value);
+        $("glossary-modal").classList.remove("hidden");
+      }
+
+      function closeGlossary() {
+        SoundEngine.playClick();
+        $("glossary-modal").classList.add("hidden");
+      }
+
+      function switchMode(targetMode) {
+        state.mode = targetMode;
+        const isChallenge = targetMode === "challenge";
+
+        $("tab-challenge").classList.toggle("active", isChallenge);
+        $("tab-challenge").setAttribute("aria-selected", String(isChallenge));
+        $("tab-simulator").classList.toggle("active", !isChallenge);
+        $("tab-simulator").setAttribute("aria-selected", String(!isChallenge));
+
+        $("view-simulator").classList.toggle("hidden", isChallenge);
+
+        if (isChallenge) {
+          if (state.screen === "checkin") {
+            $("view-checkin").classList.remove("hidden");
+            $("view-challenge").classList.add("hidden");
+          } else {
+            $("view-checkin").classList.add("hidden");
+            $("view-challenge").classList.remove("hidden");
+            if (!state.caseCompleted && $("shift-summary").classList.contains("hidden")) {
+              startCaseTimer();
+            }
+          }
+        } else {
+          clearTimer();
+          $("view-checkin").classList.add("hidden");
+          $("view-challenge").classList.add("hidden");
+          updateSimulator();
+        }
+      }
+
+      /* ====================================================================
+         11. INITIALIZATION & EVENT LISTENERS
+         ==================================================================== */
+      function init() {
+        renderRoster();
+        updateRoleGuidance();
+        renderGlossary("");
+        updateSimulator();
+        refillCaseBag([]);
+
+        $("btn-quick-name").addEventListener("click", function () {
+          SoundEngine.playClick();
+          $("input-player-name").value = "นศ.ทพ. พิมพ์ชนก";
+        });
+
+        $("input-player-name").addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            startShiftFromCheckIn();
+          }
+        });
+
+        $("select-player-role").addEventListener("change", function () {
+          SoundEngine.playClick();
+          updateRoleGuidance();
+        });
+
+        $("btn-start-shift").addEventListener("click", startShiftFromCheckIn);
+
+        $("btn-checkin-sim").addEventListener("click", function () {
+          SoundEngine.playClick();
+          switchMode("simulator");
+        });
+
+        $("btn-reroll-case").addEventListener("click", rerollCurrentCase);
+
+        $("btn-run-labs").addEventListener("click", function () {
+          SoundEngine.playClick();
+          handleRunLabsClick();
+        });
+
+        $("btn-next-case").addEventListener("click", handleNextCaseClick);
+        $("btn-replay-shift").addEventListener("click", startShiftFromCheckIn);
+
+        $("btn-open-sim-from-summary").addEventListener("click", function () {
+          SoundEngine.playClick();
+          switchMode("simulator");
+        });
+
+        $("btn-back-checkin").addEventListener("click", function () {
+          SoundEngine.playClick();
+          clearTimer();
+          state.screen = "checkin";
+          $("view-challenge").classList.add("hidden");
+          $("view-checkin").classList.remove("hidden");
+        });
+
+        $("tab-challenge").addEventListener("click", function () {
+          SoundEngine.playClick();
+          switchMode("challenge");
+        });
+
+        $("tab-simulator").addEventListener("click", function () {
+          SoundEngine.playClick();
+          switchMode("simulator");
+        });
+
+        $("btn-open-glossary").addEventListener("click", openGlossary);
+        $("btn-inline-glossary").addEventListener("click", openGlossary);
+        $("btn-close-glossary").addEventListener("click", closeGlossary);
+
+        $("glossary-modal").addEventListener("click", function (ev) {
+          if (ev.target === $("glossary-modal")) {
+            closeGlossary();
+          }
+        });
+
+        $("glossary-search").addEventListener("input", function () {
+          renderGlossary(this.value);
+        });
+
+        $("btn-toggle-sound").addEventListener("click", function () {
+          SoundEngine.muted = !SoundEngine.muted;
+          const isMuted = SoundEngine.muted;
+          this.classList.toggle("muted", isMuted);
+          this.setAttribute("aria-pressed", String(isMuted));
+          $("sound-icon").textContent = isMuted ? "🔇" : "🔊";
+          $("sound-label").textContent = isMuted ? "ปิดเสียงอยู่" : "เสียงเปิดอยู่";
+          if (!isMuted) {
+            SoundEngine.playClick();
+          }
+        });
+
+        ["sim-hb", "sim-wbc", "sim-plt", "sim-fbs", "sim-cr", "sim-k", "sim-inr"].forEach((id) => {
+          $(id).addEventListener("input", updateSimulator);
+        });
+
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            SoundEngine.playClick();
+            const p = SIM_PRESETS[this.getAttribute("data-preset")];
+            if (!p) return;
+            $("sim-hb").value = String(p.hb);
+            $("sim-wbc").value = String(p.wbc);
+            $("sim-plt").value = String(p.plt);
+            $("sim-fbs").value = String(p.fbs);
+            $("sim-cr").value = String(p.cr);
+            $("sim-k").value = String(p.k);
+            $("sim-inr").value = String(p.inr);
+            updateSimulator();
+          });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
