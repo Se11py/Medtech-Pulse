@@ -35,7 +35,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Motion �
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build && npm start
+npm run build    # static site in out/ (preview: npx serve out)
 ```
 
 ## Deploy (Netlify)
