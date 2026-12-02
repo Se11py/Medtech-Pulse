@@ -38,6 +38,12 @@ npm run dev      # http://localhost:3000
 npm run build && npm start
 ```
 
+## Deploy (Netlify)
+
+The app runs entirely in the browser, so it ships as a static export (`output: "export"` in `next.config.ts`). `npm run build` writes plain files to `out/`.
+
+`netlify.toml` already sets the build command (`npm run build`), the publish directory (`out`) and Node 22. On Netlify: **Add new site → Import from Git →** pick this repo, then deploy. No environment variables are needed.
+
 ## Structure
 
 ```

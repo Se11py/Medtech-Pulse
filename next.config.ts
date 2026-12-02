@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Fully client-side app: export static files for Netlify (publish dir: out/)
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {
